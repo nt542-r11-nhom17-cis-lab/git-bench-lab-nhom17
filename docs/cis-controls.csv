@@ -1,10 +1,10 @@
 Mã CIS,Yêu cầu,Đánh giá,Trang in,Trạng thái tại đích,Bằng chứng tại đích,Ngày xác minh
-1.1.1,Ensure any changes to code are tracked in a version control platform,Manual,19,Chưa xác minh,,
+1.1.1,Ensure any changes to code are tracked in a version control platform,Manual,19,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/commit/b155ed4a90afa5dbd60b21dff00622003f688aa9,2026-12-03
 1.1.2,Ensure any change to code can be traced back to its associated task,Manual,20,Chưa xác minh,,
 1.1.3,Ensure any change to code receives approval of two strongly authenticated users,Automated,22,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
 1.1.4,Ensure previous approvals are dismissed when updates are introduced to a code change proposal,Manual,24,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
 1.1.5,Ensure there are restrictions on who can dismiss code change reviews,Manual,26,Chưa xác minh,,
-1.1.6,Ensure code owners are set for extra sensitive code or configuration,Manual,28,Chưa xác minh,,
+1.1.6,Ensure code owners are set for extra sensitive code or configuration,Manual,28,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/blob/b155ed4a90afa5dbd60b21dff00622003f688aa9/.github/CODEOWNERS,2026-12-03
 1.1.7,Ensure code owner's review is required when a change affects owned code,Manual,30,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
 1.1.8,Ensure inactive branches are periodically reviewed and removed,Manual,32,Chưa xác minh,,
 1.1.9,Ensure all checks have passed before merging new code,Manual,34,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
@@ -43,7 +43,7 @@ Mã CIS,Yêu cầu,Đánh giá,Trang in,Trạng thái tại đích,Bằng chứn
 1.4.2,Ensure stale applications are reviewed and inactive ones are removed,Manual,103,Chưa xác minh,,
 1.4.3,Ensure the access granted to each installed application is limited to the least privilege needed,Manual,105,Chưa xác minh,,
 1.4.4,Ensure only secured webhooks are used,Manual,107,Chưa xác minh,,
-1.5.1,Ensure scanners are in place to identify and prevent sensitive data in code,Manual,110,Chưa xác minh,,
+1.5.1,Ensure scanners are in place to identify and prevent sensitive data in code,Manual,110,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377744,2026-12-03
 1.5.2,Ensure scanners are in place to secure Continuous Integration (CI) pipeline instructions,Manual,112,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115776,2026-12-03
 1.5.3,Ensure scanners are in place to secure Infrastructure as Code (IaC) instructions,Manual,114,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115776,2026-12-03
 1.5.4,Ensure scanners are in place for code vulnerabilities,Manual,116,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115615,2026-12-03
@@ -67,21 +67,21 @@ Mã CIS,Yêu cầu,Đánh giá,Trang in,Trạng thái tại đích,Bằng chứn
 2.2.5,Ensure run-time security is enforced for build workers,Manual,144,Chưa xác minh,,
 2.2.6,Ensure build workers are automatically scanned for vulnerabilities,Manual,145,Chưa xác minh,,
 2.2.7,Ensure build workers' deployment configuration is stored in a version control platform,Manual,146,Chưa xác minh,,
-2.2.8,Ensure resource consumption of build workers is monitored,Manual,148,Chưa xác minh,,
+2.2.8,Ensure resource consumption of build workers is monitored,Manual,148,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377722,2026-12-03
 2.3.1,Ensure all build steps are defined as code,Manual,150,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115820,2026-12-03
 2.3.2,Ensure steps have clearly defined build stage input and output,Manual,151,Chưa xác minh,,
 2.3.3,"Ensure output is written to a separate, secured storage repository",Manual,152,Chưa xác minh,,
 2.3.4,Ensure changes to pipeline files are tracked and reviewed,Manual,153,Chưa xác minh,,
 2.3.5,Ensure access to build process triggering is minimized,Manual,154,Chưa xác minh,,
-2.3.6,Ensure pipelines are automatically scanned for misconfigurations,Manual,155,Chưa xác minh,,
+2.3.6,Ensure pipelines are automatically scanned for misconfigurations,Manual,155,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377774,2026-12-03
 2.3.7,Ensure pipelines are automatically scanned for vulnerabilities,Manual,156,Chưa xác minh,,
 2.3.8,Ensure scanners are in place to identify and prevent sensitive data in pipeline files,Automated,157,Chưa xác minh,,
 2.4.1,Ensure all artifacts on all releases are signed,Manual,159,Chưa xác minh,,
 2.4.2,Ensure all external dependencies used in the build process are locked,Manual,160,Chưa xác minh,,
 2.4.3,Ensure dependencies are validated before being used,Manual,162,Chưa xác minh,,
 2.4.4,Ensure the build pipeline creates reproducible artifacts,Manual,164,Chưa xác minh,,
-2.4.5,Ensure pipeline steps produce a Software Bill of Materials (SBOM),Manual,165,Chưa xác minh,,
-2.4.6,Ensure pipeline steps sign the Software Bill of Materials (SBOM) produced,Manual,166,Chưa xác minh,,
+2.4.5,Ensure pipeline steps produce a Software Bill of Materials (SBOM),Manual,165,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377768,2026-12-03
+2.4.6,Ensure pipeline steps sign the Software Bill of Materials (SBOM) produced,Manual,166,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377768,2026-12-03
 3.1.1,Ensure third-party artifacts and open-source libraries are verified,Manual,169,Chưa xác minh,,
 3.1.2,Ensure Software Bill of Materials (SBOM) is required from all third-party suppliers,Manual,171,Chưa xác minh,,
 3.1.3,Ensure signed metadata of the build process is required and verified,Manual,173,Chưa xác minh,,
@@ -90,11 +90,11 @@ Mã CIS,Yêu cầu,Đánh giá,Trang in,Trạng thái tại đích,Bằng chứn
 3.1.6,Ensure a signed Software Bill of Materials (SBOM) of the code is supplied,Manual,178,Chưa xác minh,,
 3.1.7,"Ensure dependencies are pinned to a specific, verified version",Manual,180,Chưa xác minh,,
 3.1.8,Ensure all packages used are more than 60 days old,Manual,182,Chưa xác minh,,
-3.2.1,Ensure an organization-wide dependency usage policy is enforced,Manual,185,Chưa xác minh,,
+3.2.1,Ensure an organization-wide dependency usage policy is enforced,Manual,185,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377879,2026-12-03
 3.2.2,Ensure packages are automatically scanned for known vulnerabilities,Manual,186,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115576,2026-12-03
-3.2.3,Ensure packages are automatically scanned for license implications,Manual,187,Chưa xác minh,,
+3.2.3,Ensure packages are automatically scanned for license implications,Manual,187,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377805,2026-12-03
 3.2.4,Ensure packages are automatically scanned for ownership change,Manual,189,Một phần: đã kiểm tra is-number; còn hệ Python,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115583,2026-12-03
-4.1.1,Ensure all artifacts are signed by the build pipeline itself,Manual,192,Chưa xác minh,,
+4.1.1,Ensure all artifacts are signed by the build pipeline itself,Manual,192,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377768,2026-12-03
 4.1.2,Ensure artifacts are encrypted before distribution,Manual,195,Chưa xác minh,,
 4.1.3,Ensure only authorized platforms have decryption capabilities of artifacts,Manual,196,Chưa xác minh,,
 4.2.1,Ensure the authority to certify artifacts is limited,Manual,199,Chưa xác minh,,
@@ -107,7 +107,7 @@ Mã CIS,Yêu cầu,Đánh giá,Trang in,Trạng thái tại đích,Bằng chứn
 4.3.2,Ensure all versions of an existing artifact have their signatures validated,Manual,210,Chưa xác minh,,
 4.3.3,Ensure changes in package registry configuration are audited,Manual,212,Chưa xác minh,,
 4.3.4,Ensure webhooks of the repository are secured,Manual,214,Chưa xác minh,,
-4.4.1,Ensure artifacts contain information about their origin,Manual,216,Chưa xác minh,,
+4.4.1,Ensure artifacts contain information about their origin,Manual,216,Một phần; cần xác minh đủ phạm vi Audit,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994377768,2026-12-03
 5.1.1,Ensure deployment configuration files are separated from source code,Manual,219,Chưa xác minh,,
 5.1.2,Ensure changes in deployment configuration are audited,Manual,220,Chưa xác minh,,
 5.1.3,Ensure scanners are in place to identify and prevent sensitive data in deployment configuration,Manual,221,Chưa xác minh,,
