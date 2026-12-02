@@ -2,6 +2,11 @@
 name: CIS - Pipeline Input Output
 
 on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/pipeline-io.yml"]
+  schedule:
+    - cron: "31 3 * * 1"
   workflow_dispatch:
 
 permissions:
