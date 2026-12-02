@@ -1,0 +1,24 @@
+name: Dedicated Application Build Pipeline
+on:
+  push:
+    branches: [ "main" ]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compile-and-package:
+    name: Build sample output
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build Artifact Only
+        run: |
+          mkdir -p dist
+          echo "Build version 1.0.0" > dist/build.info

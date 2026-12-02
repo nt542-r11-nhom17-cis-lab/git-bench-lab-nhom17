@@ -1,0 +1,22 @@
+name: Source review
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  code-review:
+    name: Python security checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Scan Python with Bandit
+        run: |
+          python -m venv "$RUNNER_TEMP/bandit"
+          "$RUNNER_TEMP/bandit/bin/pip" install bandit==1.8.6
+          "$RUNNER_TEMP/bandit/bin/bandit" -r . --exclude ./.git
