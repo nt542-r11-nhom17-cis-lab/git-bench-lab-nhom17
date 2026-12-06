@@ -1,24 +1,81 @@
 name: Dedicated Application Build Pipeline
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   compile-and-package:
-    name: Build sample output
+    name: Build reproducible source artifact
     timeout-minutes: 10
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout Source Code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Checkout source code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Build Artifact Only
+
+      - name: Package and rebuild the same commit
+        shell: bash
         run: |
+          files=(database_config.py requirements.txt requirements.lock package.json package-lock.json)
           mkdir -p dist
-          echo "Build version 1.0.0" > dist/build.info
+          git archive --format=tar --prefix=cis-lab/ HEAD -- "${files[@]}" > dist/cis-lab.tar
+          git archive --format=tar --prefix=cis-lab/ HEAD -- "${files[@]}" > "$RUNNER_TEMP/rebuilt.tar"
+          cmp dist/cis-lab.tar "$RUNNER_TEMP/rebuilt.tar"
+          sha256sum dist/cis-lab.tar
+          python3 scripts/dependency-inventory.py --sbom dist/cis-lab.cdx.json
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  attest:
+    name: Attest source archive and SBOM
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: compile-and-package
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download this run's build outputs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cis-lab-build
+          path: dist
+
+      - name: Sign build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: dist/cis-lab.tar
+
+      - name: Sign SBOM bound to the archive digest
+        uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2.4.0
+        with:
+          subject-path: dist/cis-lab.tar
+          sbom-path: dist/cis-lab.cdx.json
+
+      - name: Verify both attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify dist/cis-lab.tar --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/app-build.yml" \
+            --source-ref refs/heads/main
+          gh attestation verify dist/cis-lab.tar --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/app-build.yml" \
+            --source-ref refs/heads/main --predicate-type https://cyclonedx.org/bom
