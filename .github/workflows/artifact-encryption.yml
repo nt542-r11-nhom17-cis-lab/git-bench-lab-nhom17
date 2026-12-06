@@ -42,6 +42,7 @@ jobs:
             "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py encrypt --directory sample-ciphertext
 
       - name: Upload encrypted fixture only
+        id: encrypted-fixture
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cis-encryption-proof
@@ -51,10 +52,23 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Download encrypted fixture
+      - name: Download encrypted fixture by artifact ID
+        id: download-fixture
+        continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: cis-encryption-proof
+          artifact-ids: ${{ steps.encrypted-fixture.outputs.artifact-id }}
+          path: ${{ runner.temp }}/cis-received
+
+      - name: Allow artifact storage metadata to propagate
+        if: steps.download-fixture.outcome == 'failure'
+        run: sleep 10
+
+      - name: Retry the same artifact ID
+        if: steps.download-fixture.outcome == 'failure'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ steps.encrypted-fixture.outputs.artifact-id }}
           path: ${{ runner.temp }}/cis-received
 
       - name: Check artifact file set and authenticate downloaded content
@@ -65,7 +79,8 @@ jobs:
           files=("$received"/*)
           test "${#files[@]}" = 2
           for name in key.wrapped message.enc; do
-            test -f "$received/$name" && test ! -L "$received/$name"
+            test -f "$received/$name"
+            test ! -L "$received/$name"
           done
           PRIVATE_KEY_PEM="$(cat "$RUNNER_TEMP/cis-fixture-private.pem")" \
             "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py decrypt --directory "$RUNNER_TEMP/cis-received"
