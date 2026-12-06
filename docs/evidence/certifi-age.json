@@ -1,0 +1,202 @@
+{
+  "collected_at_utc": "2026-12-06T16:54:12.526728+00:00",
+  "minimum_version_from_requests": "2023.5.7",
+  "cutoff_utc": "2026-10-07T16:54:12.526728+00:00",
+  "pinned": {
+    "version": "2026.10.18",
+    "latest_file_uploaded_utc": "2026-10-18T16:21:07.655710Z",
+    "advisory_ids": []
+  },
+  "compatible_older_versions": [
+    {
+      "version": "2023.5.7",
+      "latest_file_uploaded_utc": "2023-05-07T07:30:57.118666Z",
+      "advisory_ids": [
+        "GHSA-248v-346w-9cwc",
+        "GHSA-6q48-6c7w-9gw2",
+        "GHSA-xqr8-7jwr-rhp7",
+        "PYSEC-2023-135",
+        "PYSEC-2024-230",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2023.7.22",
+      "latest_file_uploaded_utc": "2023-07-22T08:39:27.482902Z",
+      "advisory_ids": [
+        "GHSA-248v-346w-9cwc",
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2024-230",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2023.11.17",
+      "latest_file_uploaded_utc": "2023-11-18T02:54:02.397675Z",
+      "advisory_ids": [
+        "GHSA-248v-346w-9cwc",
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2024-230",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2024.2.2",
+      "latest_file_uploaded_utc": "2024-02-02T01:22:17.364577Z",
+      "advisory_ids": [
+        "GHSA-248v-346w-9cwc",
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2024-230",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2024.6.2",
+      "latest_file_uploaded_utc": "2024-06-02T01:45:25.480187Z",
+      "advisory_ids": [
+        "GHSA-248v-346w-9cwc",
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2024-230",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2024.7.4",
+      "latest_file_uploaded_utc": "2024-07-04T01:36:11.653766Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2024.8.30",
+      "latest_file_uploaded_utc": "2024-08-30T01:55:04.365047Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2024.12.14",
+      "latest_file_uploaded_utc": "2024-12-14T13:52:38.020812Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2025.1.31",
+      "latest_file_uploaded_utc": "2025-01-31T02:16:47.166379Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2025.4.26",
+      "latest_file_uploaded_utc": "2025-04-26T02:12:29.510872Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2025.6.15",
+      "latest_file_uploaded_utc": "2025-06-15T02:45:51.329714Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2025.7.9",
+      "latest_file_uploaded_utc": "2025-07-09T02:13:58.874899Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2025.7.14",
+      "latest_file_uploaded_utc": "2025-07-14T03:29:28.449661Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2025.8.3",
+      "latest_file_uploaded_utc": "2025-08-03T03:07:47.080429Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2025.10.5",
+      "latest_file_uploaded_utc": "2025-10-05T04:12:15.808237Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2025.11.12",
+      "latest_file_uploaded_utc": "2025-11-12T02:54:51.517855Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2026.1.4",
+      "latest_file_uploaded_utc": "2026-01-04T02:42:41.825177Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2026.2.25",
+      "latest_file_uploaded_utc": "2026-02-25T02:54:17.342729Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2026.4.22",
+      "latest_file_uploaded_utc": "2026-04-22T11:26:11.191984Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2026.5.20",
+      "latest_file_uploaded_utc": "2026-05-20T11:46:50.073147Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2026.6.17",
+      "latest_file_uploaded_utc": "2026-06-17T10:31:07.894439Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    },
+    {
+      "version": "2026.7.22",
+      "latest_file_uploaded_utc": "2026-07-22T03:35:12.644458Z",
+      "advisory_ids": [
+        "GHSA-6q48-6c7w-9gw2",
+        "PYSEC-2026-4320"
+      ]
+    }
+  ],
+  "advisory": "https://github.com/advisories/GHSA-6q48-6c7w-9gw2",
+  "source": "https://pypi.org/pypi/certifi/json"
+}
