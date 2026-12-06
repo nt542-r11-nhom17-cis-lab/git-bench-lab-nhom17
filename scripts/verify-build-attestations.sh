@@ -1,17 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-    echo 'Usage: GITHUB_REPOSITORY=owner/repo GITHUB_SHA=commit verify-build-attestations.sh DIRECTORY' >&2
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+    echo 'Usage: GITHUB_REPOSITORY=owner/repo GITHUB_SHA=commit verify-build-attestations.sh DIRECTORY [--probe]' >&2
     exit 2
 fi
 : "${GITHUB_REPOSITORY:?repository is required}" "${GITHUB_SHA:?commit is required}"
 destination=$1
+source_ref=refs/heads/main
+if [[ ${2:-} == --probe ]]; then
+    source_ref=refs/heads/work
+elif [[ $# == 2 ]]; then
+    exit 2
+fi
 workflow="$GITHUB_REPOSITORY/.github/workflows/app-build.yml"
 flags=(--repo "$GITHUB_REPOSITORY" --signer-workflow "$workflow" \
-    --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners)
+    --source-ref "$source_ref" --source-digest "$GITHUB_SHA" --deny-self-hosted-runners)
 for file in build.info cis-lab.tar cis-lab.cdx.json; do
     gh attestation verify "$destination/$file" "${flags[@]}"
 done
 gh attestation verify "$destination/cis-lab.tar" "${flags[@]}" \
     --predicate-type https://cyclonedx.org/bom
+
+if [[ $source_ref == refs/heads/work ]]; then
+    scratch=$(mktemp -d)
+    trap 'rm -f -- "$scratch/build.info"' EXIT
+    cp -- "$destination/build.info" "$scratch/build.info"
+    printf 'tampered\n' >> "$scratch/build.info"
+    if gh attestation verify "$scratch/build.info" "${flags[@]}"; then
+        echo 'A modified output passed verification.' >&2
+        exit 1
+    fi
+    if bash "$0" "$destination"; then
+        echo 'A work-branch proof passed the main-release policy.' >&2
+        exit 1
+    fi
+    # Recheck after the negatives so transport failures cannot be the sole evidence.
+    gh attestation verify "$destination/build.info" "${flags[@]}"
+    echo 'Verified work-branch provenance and rejected tampered and wrong-ref inputs.'
+fi
