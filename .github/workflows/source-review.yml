@@ -1,6 +1,7 @@
 name: Source review
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     branches: [main]
   push:
     branches: [main]
@@ -21,5 +22,27 @@ jobs:
       - name: Scan Python with Bandit
         run: |
           python -m venv "$RUNNER_TEMP/bandit"
-          "$RUNNER_TEMP/bandit/bin/pip" install bandit==1.8.6
+          "$RUNNER_TEMP/bandit/bin/pip" --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/bandit.lock
           "$RUNNER_TEMP/bandit/bin/bandit" -r . --exclude ./.git
+
+  issue-link:
+    name: Link change to tracked task
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require a task reference in the pull request
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$PR_AUTHOR" == 'dependabot[bot]' ]]; then
+            echo 'Dependabot PR itself is the tracked update task.'
+            exit 0
+          fi
+          if ! grep -Eiq '^(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]+(#[1-9][0-9]*|https://github\.com/[^/[:space:]]+/[^/[:space:]]+/issues/[1-9][0-9]*)([[:space:].,]|$)' <<< "$PR_BODY"; then
+            echo 'Add Closes #ISSUE or Closes https://github.com/OWNER/REPO/issues/ISSUE to the PR body.'
+            exit 1
+          fi

@@ -27,18 +27,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install packages
+      - name: Download only verified wheels
         run: |
-          python3 -m venv .venv
-          .venv/bin/python -m pip install \
-            -r requirements.txt pip-licenses==5.5.5
+          python3.12 -m pip --isolated download --index-url https://pypi.org/simple \
+            --only-binary=:all: --require-hashes -r requirements.lock -r requirements.txt \
+            --dest "$RUNNER_TEMP/cis-wheels"
 
-      - name: Display dependency licenses
-        run: |
-          .venv/bin/pip-licenses --format=markdown
+      - name: Check the locked Python wheel metadata
+        run: python3 scripts/check-dependency-artifacts.py --python-wheels "$RUNNER_TEMP/cis-wheels"
 
-      - name: Enforce license policy
-        run: |
-          .venv/bin/pip-licenses \
-            --allow-only="Apache Software License;MIT;BSD-3-Clause;Mozilla Public License 2.0 (MPL 2.0)"
+      - name: Install the locked npm tree with lifecycle scripts disabled
+        run: npm ci --registry=https://registry.npmjs.org/ --ignore-scripts --no-audit --no-fund
 
+      - name: Check the locked npm tree
+        run: python3 scripts/check-dependency-artifacts.py --npm-root .

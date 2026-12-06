@@ -1,121 +1,121 @@
-Mã CIS,Yêu cầu,Đánh giá,Trang in,Trạng thái tại đích,Bằng chứng tại đích,Ngày xác minh
-1.1.1,Ensure any changes to code are tracked in a version control platform,Manual,19,Chưa xác minh,,
-1.1.2,Ensure any change to code can be traced back to its associated task,Manual,20,Chưa xác minh,,
-1.1.3,Ensure any change to code receives approval of two strongly authenticated users,Automated,22,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.4,Ensure previous approvals are dismissed when updates are introduced to a code change proposal,Manual,24,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.5,Ensure there are restrictions on who can dismiss code change reviews,Manual,26,Chưa xác minh,,
-1.1.6,Ensure code owners are set for extra sensitive code or configuration,Manual,28,Chưa xác minh,,
-1.1.7,Ensure code owner's review is required when a change affects owned code,Manual,30,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.8,Ensure inactive branches are periodically reviewed and removed,Manual,32,Chưa xác minh,,
-1.1.9,Ensure all checks have passed before merging new code,Manual,34,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.10,Ensure open Git branches are up to date before they can be merged into code base,Manual,36,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.11,Ensure all open comments are resolved before allowing code change merging,Manual,38,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.12,Ensure verification of signed commits for new changes before merging,Manual,40,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.13,Ensure linear history is required,Manual,42,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.14,Ensure branch protection rules are enforced for administrators,Manual,44,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.15,Ensure pushing or merging of new code is restricted to specific individuals or teams,Manual,46,Chưa xác minh,,
-1.1.16,Ensure force push code to branches is denied,Manual,48,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.17,Ensure branch deletions are denied,Manual,50,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.1.18,Ensure any merging of code is automatically scanned for risks,Manual,52,Chưa xác minh,,
-1.1.19,Ensure any changes to branch protection rules are audited,Manual,54,Chưa xác minh,,
-1.1.20,Ensure branch protection is enforced on the default branch,Manual,56,Chưa đạt,API branches/main: protected=false. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules,2026-12-03
-1.2.1,Ensure all public repositories contain a SECURITY.md file,Manual,59,"Đã có ở repo đích, chưa kiểm tra toàn organization",https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/tree/b90b494038309451cec4c84608c987457d5e4d45/SECURITY.md,2026-12-03
-1.2.2,Ensure repository creation is limited to specific members,Manual,61,Chưa xác minh,,
-1.2.3,Ensure repository deletion is limited to specific users,Manual,63,Chưa xác minh,,
-1.2.4,Ensure issue deletion is limited to specific users,Manual,66,Chưa xác minh,,
-1.2.5,Ensure all copies (forks) of code are tracked and accounted for,Manual,68,Chưa xác minh,,
-1.2.6,Ensure all code projects are tracked for changes in visibility status,Manual,70,Chưa xác minh,,
-1.2.7,Ensure inactive repositories are reviewed and archived periodically,Manual,72,Chưa xác minh,,
-1.3.1,Ensure inactive users are reviewed and removed periodically,Manual,75,Chưa xác minh,,
-1.3.2,Ensure team creation is limited to specific members,Manual,77,Chưa xác minh,,
-1.3.3,Ensure minimum number of administrators are set for the organization,Manual,79,Chưa xác minh,,
-1.3.4,Ensure Multi-Factor Authentication (MFA) is required for contributors of new code,Manual,81,Chưa xác minh,,
-1.3.5,Ensure the organization is requiring members to use Multi-Factor Authentication (MFA),Manual,83,Chưa xác minh,,
-1.3.6,Ensure new members are required to be invited using company-approved email,Manual,85,Chưa xác minh,,
-1.3.7,Ensure two administrators are set for each repository,Manual,87,Chưa xác minh,,
-1.3.8,Ensure strict base permissions are set for repositories,Manual,89,Chưa xác minh,,
-1.3.9,Ensure an organization’s identity is confirmed with a “Verified” badge,Manual,91,Chưa xác minh,,
-1.3.10,Ensure Source Code Management (SCM) email notifications are restricted to verified domains,Manual,93,Chưa xác minh,,
-1.3.11,Ensure an organization provides SSH certificates,Manual,95,Chưa xác minh,,
-1.3.12,Ensure Git access is limited based on IP addresses,Manual,97,Chưa xác minh,,
-1.3.13,Ensure anomalous code behavior is tracked,Manual,99,Chưa xác minh,,
-1.4.1,Ensure administrator approval is required for every installed application,Manual,101,Chưa xác minh,,
-1.4.2,Ensure stale applications are reviewed and inactive ones are removed,Manual,103,Chưa xác minh,,
-1.4.3,Ensure the access granted to each installed application is limited to the least privilege needed,Manual,105,Chưa xác minh,,
-1.4.4,Ensure only secured webhooks are used,Manual,107,Chưa xác minh,,
-1.5.1,Ensure scanners are in place to identify and prevent sensitive data in code,Manual,110,Chưa xác minh,,
-1.5.2,Ensure scanners are in place to secure Continuous Integration (CI) pipeline instructions,Manual,112,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115776,2026-12-03
-1.5.3,Ensure scanners are in place to secure Infrastructure as Code (IaC) instructions,Manual,114,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115776,2026-12-03
-1.5.4,Ensure scanners are in place for code vulnerabilities,Manual,116,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115615,2026-12-03
-1.5.5,Ensure scanners are in place for open-source vulnerabilities in used packages,Manual,118,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115576,2026-12-03
-1.5.6,Ensure scanners are in place for open-source license issues in used packages,Manual,120,Chưa xác minh,,
-2.1.1,Ensure each pipeline has a single responsibility,Manual,123,Chưa xác minh,,
-2.1.2,Ensure all aspects of the pipeline infrastructure and configuration are immutable,Manual,125,Chưa xác minh,,
-2.1.3,Ensure the build environment is logged,Manual,127,Chưa xác minh,,
-2.1.4,Ensure the creation of the build environment is automated,Manual,128,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115820,2026-12-03
-2.1.5,Ensure access to build environments is limited,Manual,129,Chưa xác minh,,
-2.1.6,Ensure users must authenticate to access the build environment,Manual,131,Chưa xác minh,,
-2.1.7,Ensure build secrets are limited to the minimal necessary scope,Manual,132,Chưa xác minh,,
-2.1.8,Ensure the build infrastructure is automatically scanned for vulnerabilities,Manual,134,Chưa xác minh,,
-2.1.9,Ensure default passwords are not used,Manual,135,Chưa xác minh,,
-2.1.10,Ensure webhooks of the build environment are secured,Manual,136,Chưa xác minh,,
-2.1.11,Ensure minimum number of administrators are set for the build environment,Manual,137,Chưa xác minh,,
-2.2.1,Ensure build workers are single-used,Manual,139,Chưa xác minh,,
-2.2.2,Ensure build worker environments and commands are passed and not pulled,Manual,140,Chưa xác minh,,
-2.2.3,Ensure the duties of each build worker are segregated,Manual,141,Chưa xác minh,,
-2.2.4,Ensure build workers have minimal network connectivity,Manual,142,Chưa xác minh,,
-2.2.5,Ensure run-time security is enforced for build workers,Manual,144,Chưa xác minh,,
-2.2.6,Ensure build workers are automatically scanned for vulnerabilities,Manual,145,Chưa xác minh,,
-2.2.7,Ensure build workers' deployment configuration is stored in a version control platform,Manual,146,Chưa xác minh,,
-2.2.8,Ensure resource consumption of build workers is monitored,Manual,148,Chưa xác minh,,
-2.3.1,Ensure all build steps are defined as code,Manual,150,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115820,2026-12-03
-2.3.2,Ensure steps have clearly defined build stage input and output,Manual,151,Chưa xác minh,,
-2.3.3,"Ensure output is written to a separate, secured storage repository",Manual,152,Chưa xác minh,,
-2.3.4,Ensure changes to pipeline files are tracked and reviewed,Manual,153,Chưa xác minh,,
-2.3.5,Ensure access to build process triggering is minimized,Manual,154,Chưa xác minh,,
-2.3.6,Ensure pipelines are automatically scanned for misconfigurations,Manual,155,Chưa xác minh,,
-2.3.7,Ensure pipelines are automatically scanned for vulnerabilities,Manual,156,Chưa xác minh,,
-2.3.8,Ensure scanners are in place to identify and prevent sensitive data in pipeline files,Automated,157,Chưa xác minh,,
-2.4.1,Ensure all artifacts on all releases are signed,Manual,159,Chưa xác minh,,
-2.4.2,Ensure all external dependencies used in the build process are locked,Manual,160,Chưa xác minh,,
-2.4.3,Ensure dependencies are validated before being used,Manual,162,Chưa xác minh,,
-2.4.4,Ensure the build pipeline creates reproducible artifacts,Manual,164,Chưa xác minh,,
-2.4.5,Ensure pipeline steps produce a Software Bill of Materials (SBOM),Manual,165,Chưa xác minh,,
-2.4.6,Ensure pipeline steps sign the Software Bill of Materials (SBOM) produced,Manual,166,Chưa xác minh,,
-3.1.1,Ensure third-party artifacts and open-source libraries are verified,Manual,169,Chưa xác minh,,
-3.1.2,Ensure Software Bill of Materials (SBOM) is required from all third-party suppliers,Manual,171,Chưa xác minh,,
-3.1.3,Ensure signed metadata of the build process is required and verified,Manual,173,Chưa xác minh,,
-3.1.4,Ensure dependencies are monitored between open-source components,Manual,175,Chưa xác minh,,
-3.1.5,Ensure trusted package managers and repositories are defined and prioritized,Manual,176,Chưa xác minh,,
-3.1.6,Ensure a signed Software Bill of Materials (SBOM) of the code is supplied,Manual,178,Chưa xác minh,,
-3.1.7,"Ensure dependencies are pinned to a specific, verified version",Manual,180,Chưa xác minh,,
-3.1.8,Ensure all packages used are more than 60 days old,Manual,182,Chưa xác minh,,
-3.2.1,Ensure an organization-wide dependency usage policy is enforced,Manual,185,Chưa xác minh,,
-3.2.2,Ensure packages are automatically scanned for known vulnerabilities,Manual,186,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115576,2026-12-03
-3.2.3,Ensure packages are automatically scanned for license implications,Manual,187,Chưa xác minh,,
-3.2.4,Ensure packages are automatically scanned for ownership change,Manual,189,Một phần: đã kiểm tra is-number; còn hệ Python,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115583,2026-12-03
-4.1.1,Ensure all artifacts are signed by the build pipeline itself,Manual,192,Chưa xác minh,,
-4.1.2,Ensure artifacts are encrypted before distribution,Manual,195,Chưa xác minh,,
-4.1.3,Ensure only authorized platforms have decryption capabilities of artifacts,Manual,196,Chưa xác minh,,
-4.2.1,Ensure the authority to certify artifacts is limited,Manual,199,Chưa xác minh,,
-4.2.2,Ensure number of permitted users who may upload new artifacts is minimized,Manual,200,Chưa xác minh,,
-4.2.3,Ensure user access to the package registry utilizes Multi-Factor Authentication (MFA),Manual,201,Chưa xác minh,,
-4.2.4,Ensure user management of the package registry is not local,Manual,202,Chưa xác minh,,
-4.2.5,Ensure anonymous access to artifacts is revoked,Manual,203,Chưa xác minh,,
-4.2.6,Ensure minimum number of administrators are set for the package registry,Manual,205,Chưa xác minh,,
-4.3.1,Ensure all signed artifacts are validated upon uploading the package registry,Manual,208,Chưa xác minh,,
-4.3.2,Ensure all versions of an existing artifact have their signatures validated,Manual,210,Chưa xác minh,,
-4.3.3,Ensure changes in package registry configuration are audited,Manual,212,Chưa xác minh,,
-4.3.4,Ensure webhooks of the repository are secured,Manual,214,Chưa xác minh,,
-4.4.1,Ensure artifacts contain information about their origin,Manual,216,Chưa xác minh,,
-5.1.1,Ensure deployment configuration files are separated from source code,Manual,219,Chưa xác minh,,
-5.1.2,Ensure changes in deployment configuration are audited,Manual,220,Chưa xác minh,,
-5.1.3,Ensure scanners are in place to identify and prevent sensitive data in deployment configuration,Manual,221,Chưa xác minh,,
-5.1.4,Limit access to deployment configurations,Manual,222,Chưa xác minh,,
-5.1.5,Scan Infrastructure as Code (IaC),Manual,224,Đạt trong repo lab,https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46994115776,2026-12-03
-5.1.6,Ensure deployment configuration manifests are verified,Manual,225,Chưa xác minh,,
-5.1.7,"Ensure deployment configuration manifests are pinned to a specific, verified version",Manual,226,Chưa xác minh,,
-5.2.1,Ensure deployments are automated,Manual,229,Chưa xác minh,,
-5.2.2,Ensure the deployment environment is reproducible,Manual,230,Chưa xác minh,,
-5.2.3,Ensure access to production environment is limited,Manual,231,Chưa xác minh,,
-5.2.4,Ensure default passwords are not used,Manual,232,Chưa xác minh,,
+Mã CIS,Yêu cầu,Đánh giá,Trang in,Trạng thái tại đích,Bằng chứng tại đích,Hành động tiếp theo,Ngày xác minh
+1.1.1,Ensure any changes to code are tracked in a version control platform,Manual,19,Đạt - đã xác minh,Git: HEAD gốc a732daf trùng origin/main; lịch sử b155ed4..a732daf và file được Git theo dõi,Duy trì mọi thay đổi qua PR.,2026-12-06
+1.1.2,Ensure any change to code can be traced back to its associated task,Manual,20,Đã triển khai - chờ chạy GitHub,.github/pull_request_template.md; source-review.yml job Link change to tracked task; actionlint PASS,Mở PR mẫu liên kết issue thật; chạy check rồi bổ sung vào ruleset.,2026-12-06
+1.1.3,Ensure any change to code receives approval of two strongly authenticated users,Automated,22,Cần chạy script gh/UI,"API ruleset 28615472: 2 approvals, last push approval; MFA của reviewers chưa có quyền đọc","Org Owner xác minh 2FA, ghi PR có hai reviewer đủ điều kiện.",2026-12-06
+1.1.4,Ensure previous approvals are dismissed when updates are introduced to a code change proposal,Manual,24,Đạt - đã xác minh,API rules/branches/main: dismiss_stale_reviews_on_push=true,Lưu PR mẫu có commit mới làm mất approval.,2026-12-06
+1.1.5,Ensure there are restrictions on who can dismiss code change reviews,Manual,26,Đạt - đã xác minh,"API rules/branches/main: dismissal_restriction.enabled, allowed actor RepositoryRole 5",Kiểm tra thay đổi actor trong audit log.,2026-12-06
+1.1.6,Ensure code owners are set for extra sensitive code or configuration,Manual,28,Đạt - đã xác minh,.github/CODEOWNERS có 4 reviewer cho toàn bộ paths; file hiện diện trên main a732daf,Rà soát quyền Write khi người phụ trách thay đổi.,2026-12-06
+1.1.7,Ensure code owner's review is required when a change affects owned code,Manual,30,Đạt - đã xác minh,API rules/branches/main: require_code_owner_review=true,Duy trì danh sách CODEOWNERS có quyền Write.,2026-12-06
+1.1.8,Ensure inactive branches are periodically reviewed and removed,Manual,32,Đã triển khai - chờ chạy GitHub,repository-inventory.yml job Check branches and forks; scripts/repository-inventory.py; run 47627874374 trên PR #5,Chạy lịch trên main và ghi lần rà soát/xóa nhánh đã duyệt.,2026-12-06
+1.1.9,Ensure all checks have passed before merging new code,Manual,34,Cần chạy script gh/UI,API ruleset 28615472 bắt buộc chín context; docs/default-branch-ruleset.json bổ sung bốn context mới,"Chạy PR mẫu xanh, áp dụng --ruleset, kiểm tra thiếu check bị chặn.",2026-12-06
+1.1.10,Ensure open Git branches are up to date before they can be merged into code base,Manual,36,Đạt - đã xác minh,API rules/branches/main: strict_required_status_checks_policy=true,Duy trì strict trên các nhánh bảo vệ.,2026-12-06
+1.1.11,Ensure all open comments are resolved before allowing code change merging,Manual,38,Đạt - đã xác minh,API rules/branches/main: required_review_thread_resolution=true,Lưu PR bị chặn nếu còn thread mở.,2026-12-06
+1.1.12,Ensure verification of signed commits for new changes before merging,Manual,40,Đạt - đã xác minh,API rules/branches/main: required_signatures hiện hành,Dùng commit có GitHub Verified theo quy tắc hiện hành.,2026-12-06
+1.1.13,Ensure linear history is required,Manual,42,Đạt - đã xác minh,API rules/branches/main: required_linear_history và PR allowed_merge_methods squash/rebase,Rà soát các ref ngoài default branch nếu đưa vào phạm vi.,2026-12-06
+1.1.14,Ensure branch protection rules are enforced for administrators,Manual,44,Đạt - đã xác minh,"API ruleset 28615472 active, bypass_actors=[]",Theo dõi mọi thay đổi bypass tại audit log.,2026-12-06
+1.1.15,Ensure pushing or merging of new code is restricted to specific individuals or teams,Manual,46,Cần chạy script gh/UI,scripts/github-setup/setup.sh --merge-team; rules đang đọc chưa có Update rule,Org Owner chọn team Write và thử allowed/denied merge.,2026-12-06
+1.1.16,Ensure force push code to branches is denied,Manual,48,Đạt - đã xác minh,API rules/branches/main: non_fast_forward active,Theo dõi đổi rule qua audit log.,2026-12-06
+1.1.17,Ensure branch deletions are denied,Manual,50,Đạt - đã xác minh,API rules/branches/main: deletion active,Theo dõi đổi rule qua audit log.,2026-12-06
+1.1.18,Ensure any merging of code is automatically scanned for risks,Manual,52,Đạt - đã xác minh,"GitHub PR run 47659548148: Gitleaks, Trivy, Actionlint thành công; các context trong ruleset hoạt động",Xác minh lại các job trên PR của nhánh work.,2026-12-06
+1.1.19,Ensure any changes to branch protection rules are audited,Manual,54,Cần chạy script gh/UI,API ruleset 28615472 có updated_at; docs/CIS_OPERATIONS.vi.md quy trình lưu audit log,Org Owner xuất hành động tạo/sửa/xóa ruleset và bằng chứng lưu định kỳ.,2026-12-06
+1.1.20,Ensure branch protection is enforced on the default branch,Manual,56,Đạt - đã xác minh,"API branches/main: protected=true, rules/branches/main trả rule đang áp dụng; main a732daf",Chạy --audit sau thay đổi.,2026-12-06
+1.2.1,Ensure all public repositories contain a SECURITY.md file,Manual,59,Đạt - đã xác minh,API org repos type=public liệt kê finalrepo và git-bench-lab-nhom17; cả hai GET contents/SECURITY.md OK,Yêu cầu SECURITY.md khi thêm repo public.,2026-12-06
+1.2.2,Ensure repository creation is limited to specific members,Manual,61,Cần chạy script gh/UI,scripts/github-setup/setup.sh --org đặt members_can_create_repositories=false,Org Owner áp dụng rồi kiểm tra bằng tài khoản non-owner.,2026-12-06
+1.2.3,Ensure repository deletion is limited to specific users,Manual,63,Cần chạy script gh/UI,docs/REMAINING_GITHUB_SETTINGS.vi.md phần Member privileges; schema REST PATCH org thiếu trường cho lệnh hạn chế xóa repo,Org Owner giới hạn xóa/chuyển repo trong UI và lưu bằng chứng.,2026-12-06
+1.2.4,Ensure issue deletion is limited to specific users,Manual,66,Cần chạy script gh/UI,docs/REMAINING_GITHUB_SETTINGS.vi.md phần Member privileges,Org Owner kiểm tra quyền xóa issue trong UI và các vai trò được cấp.,2026-12-06
+1.2.5,Ensure all copies (forks) of code are tracked and accounted for,Manual,68,Đã triển khai - chờ chạy GitHub,repository-inventory.yml lấy fork API phân trang; fork count hiện tại của repo đích 0,"Chạy lịch, đối chiếu fork ngoài org và rà soát toàn bộ repo.",2026-12-06
+1.2.6,Ensure all code projects are tracked for changes in visibility status,Manual,70,Đã triển khai - chờ chạy GitHub,scripts/repository-inventory.py thu visibility vào artifact; docs/CIS_OPERATIONS.vi.md theo dõi với audit log,Lưu snapshot định kỳ và sự kiện đổi visibility cho toàn bộ repo.,2026-12-06
+1.2.7,Ensure inactive repositories are reviewed and archived periodically,Manual,72,Cần chạy script gh/UI,docs/CIS_OPERATIONS.vi.md quy trình rà soát repo hằng tháng; API org liệt kê 2 repo active,"Owner đối chiếu last activity, lưu quyết định và archive repo đủ điều kiện.",2026-12-06
+1.3.1,Ensure inactive users are reviewed and removed periodically,Manual,75,Cần chạy script gh/UI,docs/CIS_OPERATIONS.vi.md kiểm kê thành viên và outside collaborators,"Org Owner xem lần hoạt động, lập danh sách và ghi bằng chứng thu hồi quyền.",2026-12-06
+1.3.2,Ensure team creation is limited to specific members,Manual,77,Cần chạy script gh/UI,docs/REMAINING_GITHUB_SETTINGS.vi.md phần Member privileges; API org payload không trả policy tạo team,Org Owner kiểm tra quyền tạo team và lựa chọn theo gói.,2026-12-06
+1.3.3,Ensure minimum number of administrators are set for the organization,Manual,79,Cần chạy script gh/UI,docs/CIS_OPERATIONS.vi.md quy trình rà soát Owner; chưa có inventory vai trò đặc quyền đầy đủ,"Org Owner xuất danh sách Owner, kiểm tra số tối thiểu theo chính sách và quyền dự phòng.",2026-12-06
+1.3.4,Ensure Multi-Factor Authentication (MFA) is required for contributors of new code,Manual,81,Cần chạy script gh/UI,Repo chính hiện có protected main; docs/REMAINING_GITHUB_SETTINGS.vi.md phần Authentication security,"Org Owner cưỡng chế MFA cho contributor đủ quyền, kiểm tra outside collaborators.",2026-12-06
+1.3.5,Ensure the organization is requiring members to use Multi-Factor Authentication (MFA),Manual,83,Cần chạy script gh/UI,GET org metadata không cung cấp two_factor_requirement_enabled cho token hiện tại,Org Owner kiểm tra Require two-factor authentication và lưu bằng chứng thực thi.,2026-12-06
+1.3.6,Ensure new members are required to be invited using company-approved email,Manual,85,Ngoài phạm vi / Cần Enterprise,docs/REMAINING_GITHUB_SETTINGS.vi.md phần domain/IdP; lab không xác minh domain doanh nghiệp,"Xác định domain được duyệt, triển khai qua IdP/enterprise phù hợp và kiểm tra lời mời.",2026-12-06
+1.3.7,Ensure two administrators are set for each repository,Manual,87,Cần chạy script gh/UI,Repo có bốn CODEOWNER nhưng quyền Admin của từng người chưa được chứng minh,Repo Admin xuất effective roles và chỉ định đúng hai Admin theo benchmark.,2026-12-06
+1.3.8,Ensure strict base permissions are set for repositories,Manual,89,Cần chạy script gh/UI,scripts/github-setup/setup.sh --org đặt default_repository_permission=none,Org Owner áp dụng và kiểm tra quyền thừa kế.,2026-12-06
+1.3.9,Ensure an organization’s identity is confirmed with a “Verified” badge,Manual,91,Cần chạy script gh/UI,API org: is_verified=false,Org Owner hoàn tất xác minh DNS cho domain do org sở hữu.,2026-12-06
+1.3.10,Ensure Source Code Management (SCM) email notifications are restricted to verified domains,Manual,93,Ngoài phạm vi / Cần Enterprise,API org is_verified=false; docs/REMAINING_GITHUB_SETTINGS.vi.md về email notifications,"Xác minh domain, kiểm tra gói hỗ trợ và giới hạn notification ở Org Settings.",2026-12-06
+1.3.11,Ensure an organization provides SSH certificates,Manual,95,Ngoài phạm vi / Cần Enterprise,docs/REMAINING_GITHUB_SETTINGS.vi.md về SSH CA; chưa có SSH CA của tổ chức trong phạm vi lab,"Enterprise Owner cấu hình CA, kiểm thử cấp và thu hồi SSH certificate khi áp dụng.",2026-12-06
+1.3.12,Ensure Git access is limited based on IP addresses,Manual,97,Ngoài phạm vi / Cần Enterprise,docs/REMAINING_GITHUB_SETTINGS.vi.md về IP allow list,"Enterprise Owner xác định mạng egress, thử chính sách IP theo phạm vi.",2026-12-06
+1.3.13,Ensure anomalous code behavior is tracked,Manual,99,Cần chạy script gh/UI,docs/CIS_OPERATIONS.vi.md có quy trình audit log và alert theo tổ chức; chưa có bằng chứng SIEM,Owner cấu hình alert cho hành vi SCM bất thường và kiểm tra thông báo.,2026-12-06
+1.4.1,Ensure administrator approval is required for every installed application,Manual,101,Cần chạy script gh/UI,docs/REMAINING_GITHUB_SETTINGS.vi.md phần Third-party access,"Owner cấu hình phê duyệt app, thử yêu cầu cài bằng non-owner.",2026-12-06
+1.4.2,Ensure stale applications are reviewed and inactive ones are removed,Manual,103,Cần chạy script gh/UI,docs/CIS_OPERATIONS.vi.md quy trình rà soát installation mỗi quý,"Owner kiểm kê thời điểm sử dụng theo app, duyệt thu hồi app stale.",2026-12-06
+1.4.3,Ensure the access granted to each installed application is limited to the least privilege needed,Manual,105,Cần chạy script gh/UI,docs/CIS_OPERATIONS.vi.md kiểm kê phạm vi app/repo và permissions,Owner xác minh quyền mỗi installation và lưu quyền tối thiểu đã chọn.,2026-12-06
+1.4.4,Ensure only secured webhooks are used,Manual,107,Cần chạy script gh/UI,setup.sh --webhook hỗ trợ HTTPS/TLS/secret; API hooks trả 403,"Admin dùng token phù hợp, kiểm tra HMAC receiver và thử delivery.",2026-12-06
+1.5.1,Ensure scanners are in place to identify and prevent sensitive data in code,Manual,110,Đạt - đã xác minh,"cis-scanners.yml Gitleaks Secret Scanner bật PR/push; run 46996652361 success trên main, local SHA-256 + quét lịch sử và worktree PASS",Chạy lại Gitleaks trên PR mới và xác nhận push protection nếu có.,2026-12-06
+1.5.2,Ensure scanners are in place to secure Continuous Integration (CI) pipeline instructions,Manual,112,Đạt - đã xác minh,Run 46996652361 Actionlint CI Scanner success; pipeline-security.yml zizmor; actionlint local PASS,Xem kết quả zizmor ở PR mới và giữ check bắt buộc.,2026-12-06
+1.5.3,Ensure scanners are in place to secure Infrastructure as Code (IaC) instructions,Manual,114,Đạt - đã xác minh,Run 46996652361 Trivy Security Scanner success với misconfig; Dockerfile có trong scope,Rà soát IaC mới nếu thêm deployment repo.,2026-12-06
+1.5.4,Ensure scanners are in place for code vulnerabilities,Manual,116,Đạt - đã xác minh,Run 46996652484 Bandit và 47617506718 CodeQL Analyze (python) success trên main,Chạy kiểm tra nguồn với code mới và rà soát kết quả CodeQL.,2026-12-06
+1.5.5,Ensure scanners are in place for open-source vulnerabilities in used packages,Manual,118,Đạt - đã xác minh,Run 47656115682 Python/npm success trên main; local pip-audit và npm audit cho lock mới không có advisory,Chạy lại trên PR/mỗi tuần.,2026-12-06
+1.5.6,Ensure scanners are in place for open-source license issues in used packages,Manual,120,Đã triển khai - chờ chạy GitHub,license-review.yml kiểm tra wheel và npm tree; local 5 wheel và 1 package PASS,Ghi run GitHub của job license với cả hai hệ sinh thái.,2026-12-06
+2.1.1,Ensure each pipeline has a single responsibility,Manual,123,Đạt - đã xác minh,".github/workflows job tách build, phân tích nguồn, license, inventory và security scans; run 46996652456 build success",Giữ job build độc lập với quyền ký/phát hành.,2026-12-06
+2.1.2,Ensure all aspects of the pipeline infrastructure and configuration are immutable,Manual,125,Cần chạy script gh/UI,actions đều pin SHA ở workflow; ci/*.lock và requirements.lock; runner ubuntu-24.04 là image cập nhật,"Admin áp dụng SHA pinning, đánh giá image bất biến và override được kiểm soát.",2026-12-06
+2.1.3,Ensure the build environment is logged,Manual,127,Đạt - đã xác minh,"Run 47624482387 trên main: Inspect runner, Verify platform, Scan runner packages success",Lưu ImageOS/ImageVersion và thông tin môi trường cho các build tiếp theo.,2026-12-06
+2.1.4,Ensure the creation of the build environment is automated,Manual,128,Đạt - đã xác minh,Actions workflow runners ubuntu-24.04 và venv theo code; run 46996652456 trên main success,Kiểm tra mới khi thay image runner hoặc thêm công cụ.,2026-12-06
+2.1.5,Ensure access to build environments is limited,Manual,129,Cần chạy script gh/UI,Actions jobs khai báo GITHUB_TOKEN contents:read mặc định; setup.sh và runbook về quyền Actions,"Admin xác minh repo permissions, hạn chế dispatch và thay đổi environment.",2026-12-06
+2.1.6,Ensure users must authenticate to access the build environment,Manual,131,Đạt - đã xác minh,GitHub-hosted runner được cấp per-job trên Actions; API environment trusted-decryption cần reviewer; không phát hiện self-hosted trong YAML,Xác minh lại nếu thêm runner hoặc SSH.,2026-12-06
+2.1.7,Ensure build secrets are limited to the minimal necessary scope,Manual,132,Cần chạy script gh/UI,artifact-encryption.yml dùng ARTIFACT_DECRYPTION_PRIVATE_KEY_PEM trong trusted-decryption; API env secret trả 403,"Admin xác minh scope, rotation, không trùng secret repo/org, thực hiện run có duyệt.",2026-12-06
+2.1.8,Ensure the build infrastructure is automatically scanned for vulnerabilities,Manual,134,Đạt - đã xác minh,runner-check.yml scan job Grype và inventory dpkg; run 47624482387 success; report-only cho advisory,"Rà soát finding, log và quyết định chính sách mức độ khi mở rộng scan.",2026-12-06
+2.1.9,Ensure default passwords are not used,Manual,135,Đạt - đã xác minh,database_config.py lấy dữ liệu runtime và không có password mặc định; lab manifest chạy với môi trường sạch,Duy trì secret do môi trường cấp nếu có DB ngoài lab.,2026-12-06
+2.1.10,Ensure webhooks of the build environment are secured,Manual,136,Cần chạy script gh/UI,setup.sh xoay repo webhook; docs/REMAINING_GITHUB_SETTINGS.vi.md yêu cầu kiểm tra receiver của hệ thống build,"Kiểm kê webhook build và xác minh TLS, ký payload, replay.",2026-12-06
+2.1.11,Ensure minimum number of administrators are set for the build environment,Manual,137,Cần chạy script gh/UI,docs/REMAINING_GITHUB_SETTINGS.vi.md quyền Actions/Repo Admin; chưa đầy đủ effective roles,Xác minh số Admin tối thiểu và quyền inherited trên org/repo.,2026-12-06
+2.2.1,Ensure build workers are single-used,Manual,139,Đạt - đã xác minh,Tất cả jobs khai báo ubuntu-24.04 GitHub-hosted; run 47624482387 xác nhận platform,Giữ workers ephemeral; đánh giá riêng khi thêm self-hosted.,2026-12-06
+2.2.2,Ensure build worker environments and commands are passed and not pulled,Manual,140,Ngoài phạm vi / Cần Enterprise,Workflow config/commands từ repo; workers tải actions và dependency đã khóa trong job,"Muốn đạt đầy đủ, cung cấp image và môi trường có sẵn cho worker không phụ thuộc tải runtime.",2026-12-06
+2.2.3,Ensure the duties of each build worker are segregated,Manual,141,Đã triển khai - chờ chạy GitHub,"app-build.yml tách build, kiểm tra, OIDC attest, deploy lab và publish với token riêng",Xác minh các job chạy trên VM tách biệt và permission theo job.,2026-12-06
+2.2.4,Ensure build workers have minimal network connectivity,Manual,142,Cần chạy script gh/UI,runner-check.yml Harden Runner egress block ở workflow mẫu; run 47624482387 Check network success,Tạo allowlist cho từng workflow và xác minh traffic denied trên toàn bộ workers.,2026-12-06
+2.2.5,Ensure run-time security is enforced for build workers,Manual,144,Ngoài phạm vi / Cần Enterprise,runner-check.yml dùng Harden Runner ở job mẫu; chưa có runtime security toàn bộ workers,Triển khai runtime giám sát/phòng vệ thống nhất ở môi trường build được quản trị.,2026-12-06
+2.2.6,Ensure build workers are automatically scanned for vulnerabilities,Manual,145,Đạt - đã xác minh,Run 47624482387 Scan runner packages success; Grype quét dpkg và có schedule,Xem phát hiện scan thay vì chỉ xem job xanh vì fail-build=false.,2026-12-06
+2.2.7,Ensure build workers' deployment configuration is stored in a version control platform,Manual,146,Đạt - đã xác minh,"Git theo dõi runner labels, Harden Runner policy, cấu hình công cụ trong .github/workflows và ci/",Quản lý cấu hình provisioning bằng Git nếu thêm self-hosted.,2026-12-06
+2.2.8,Ensure resource consumption of build workers is monitored,Manual,148,Đã triển khai - chờ chạy GitHub,resource-monitor.yml thu CPU/RAM/disk; run 47625012909 pass trên job mẫu,Mở rộng monitoring thực đến các build jobs và xác nhận cảnh báo có người nhận.,2026-12-06
+2.3.1,Ensure all build steps are defined as code,Manual,150,Đạt - đã xác minh,Mọi build step trong app-build.yml và pipeline-io.yml được version control; run 46996652456 và 47658470778,Giữ các thao tác build ngoài UI ở dạng code.,2026-12-06
+2.3.2,Ensure steps have clearly defined build stage input and output,Manual,151,Đạt - đã xác minh,"pipeline-io.yml job Generate SBOM and verify signatures, run 47658470778 thành công; app-build.yml truyền dist theo needs",Lưu bằng chứng compare hai outputs trong PR mới.,2026-12-06
+2.3.3,"Ensure output is written to a separate, secured storage repository",Manual,152,Ngoài phạm vi / Cần Enterprise,Actions artifacts thu output với retention 1–7 ngày; cùng hệ sinh thái GitHub với nguồn,"Chọn kho lưu trữ riêng tư và độc lập, thiết lập IAM và upload pipeline.",2026-12-06
+2.3.4,Ensure changes to pipeline files are tracked and reviewed,Manual,153,Đạt - đã xác minh,.github/CODEOWNERS phủ .github/workflows; active ruleset require_code_owner_review và signed commits,Giữ bằng chứng PR thay pipeline.,2026-12-06
+2.3.5,Ensure access to build process triggering is minimized,Manual,154,Cần chạy script gh/UI,Workflow events PR/push/schedule và release thủ công có environment; Actions permissions 403,"Admin đánh giá dispatch, fork approval, app tokens và quyền Write.",2026-12-06
+2.3.6,Ensure pipelines are automatically scanned for misconfigurations,Manual,155,Đã triển khai - chờ chạy GitHub,pipeline-security.yml zizmor trên mọi PR/push main; workflow mới actionlint local PASS,Chạy job Scan workflow configuration của PR mới rồi đưa vào ruleset.,2026-12-06
+2.3.7,Ensure pipelines are automatically scanned for vulnerabilities,Manual,156,Đã triển khai - chờ chạy GitHub,pipeline-security.yml zizmor; CodeQL Actions run 47617506718; workflow trigger mở rộng,"Lưu zizmor và CodeQL của commit mới, kiểm tra triage findings.",2026-12-06
+2.3.8,Ensure scanners are in place to identify and prevent sensitive data in pipeline files,Automated,157,Đạt - đã xác minh,"cis-scanners.yml Gitleaks quét lịch sử redacted, gồm workflow; run 46996652361 success",Duy trì detector và lưu kết quả PR mới.,2026-12-06
+2.4.1,Ensure all artifacts on all releases are signed,Manual,159,Đã triển khai - chờ chạy GitHub,"app-build.yml jobs Sign and verify build outputs and SBOM, Verify and publish attested release assets","Admin cấu hình immutable release, tag rule và reviewer; xác minh từng asset bản phát hành.",2026-12-06
+2.4.2,Ensure all external dependencies used in the build process are locked,Manual,160,Đã triển khai - chờ chạy GitHub,"requirements.lock, package-lock.json, ci/*.lock cố định artifact; uses pin SHA; Gitleaks kiểm SHA-256",PR chạy lock checks; rà soát công cụ lồng trong actions và runner image cập nhật.,2026-12-06
+2.4.3,Ensure dependencies are validated before being used,Manual,162,Đã triển khai - chờ chạy GitHub,"dependency-vulnerability.yml kiểm wheel hash, PyPI attestation, npm registry signature và advisory; local PASS","Chạy GitHub, xác nhận TUF refresh hoạt động và gate bắt buộc.",2026-12-06
+2.4.4,Ensure the build pipeline creates reproducible artifacts,Manual,164,Đã triển khai - chờ chạy GitHub,app-build.yml matrix replica a/b chạy Git archive/SBOM và cmp; PR #6 run 47659548206 success,Chạy matrix trên PR nhánh work và lưu digest cả hai bản.,2026-12-06
+2.4.5,Ensure pipeline steps produce a Software Bill of Materials (SBOM),Manual,165,Đã triển khai - chờ chạy GitHub,scripts/dependency-inventory.py --sbom sinh 6 component CycloneDX; pipeline-io.yml runner SPDX run 47658470778,Lưu artifact ứng dụng và runner trên commit mới.,2026-12-06
+2.4.6,Ensure pipeline steps sign the Software Bill of Materials (SBOM) produced,Manual,166,Đã triển khai - chờ chạy GitHub,app-build.yml attest-sbom ký predicate gắn digest; verify-build-attestations.sh xác minh ref/digest và CycloneDX,Chạy trên main đã bảo vệ và lưu output gh attestation verify.,2026-12-06
+3.1.1,Ensure third-party artifacts and open-source libraries are verified,Manual,169,Cần chạy script gh/UI,"Local 5 PyPI attestation, 1 npm ECDSA, 6 lock hashes đã kiểm; mã pin Actions; API Actions permissions 403","Admin kiểm Actions allowlist theo benchmark, chạy TUF online trên GitHub và lưu bằng chứng.",2026-12-06
+3.1.2,Ensure Software Bill of Materials (SBOM) is required from all third-party suppliers,Manual,171,Cần chạy script gh/UI,docs/CIS_OPERATIONS.vi.md yêu cầu SBOM theo nhà cung cấp; local app SBOM chỉ là inventory,"Thu và xác minh SBOM của từng supplier/action, ghi quyết định khi thiếu.",2026-12-06
+3.1.3,Ensure signed metadata of the build process is required and verified,Manual,173,Đã triển khai - chờ chạy GitHub,app-build.yml attest-build-provenance và scripts/verify-build-attestations.sh,"Chạy main, đối chiếu chứng thực đúng workflow và exact source SHA.",2026-12-06
+3.1.4,Ensure dependencies are monitored between open-source components,Manual,175,Cần chạy script gh/UI,Dependency Graph pip run 47620876524 trên main; application SBOM 6 components,Admin kiểm graph npm và Python đã cập nhật theo cả hai lockfile.,2026-12-06
+3.1.5,Ensure trusted package managers and repositories are defined and prioritized,Manual,176,Đạt - đã xác minh,"pip --isolated chỉ PyPI, npm ci registry.npmjs.org, policy kiểm URL/hash; local tải 5 wheel và npm ci PASS",Duy trì registry và pin trong policy khi thêm ecosystem.,2026-12-06
+3.1.6,Ensure a signed Software Bill of Materials (SBOM) of the code is supplied,Manual,178,Đã triển khai - chờ chạy GitHub,app-build.yml ký SBOM độc lập và ký predicate gắn archive; scripts/verify-build-attestations.sh,"Chạy main, lưu signed CycloneDX và xác minh gắn với archive.",2026-12-06
+3.1.7,"Ensure dependencies are pinned to a specific, verified version",Manual,180,Đạt - đã xác minh,2 lockfile + .github/dependency-policy.json; local kiểm đủ 6 version/hash và nhà phát hành,Xác minh lại các pin sau PR Dependabot.,2026-12-06
+3.1.8,Ensure all packages used are more than 60 days old,Manual,182,Ngoại lệ có tài liệu,docs/cis-exceptions.md; 22 bản certifi tương thích đủ tuổi có PYSEC-2026-4320; gate tuổi 6 gói ứng dụng ghi EXCEPTION,Repo Admin và Security duyệt; xóa ngoại lệ sau 2026-12-17 16:21:07 UTC nếu advisory sạch. Đánh giá tuổi tool locks riêng.,2026-12-06
+3.2.1,Ensure an organization-wide dependency usage policy is enforced,Manual,185,Cần chạy script gh/UI,Enforce approved dependency policy kiểm đủ 6 gói; docs/CIS_OPERATIONS.vi.md áp dụng ở mức org,"Owner triển khai chính sách bắt buộc xuyên các repo, chứng minh từ chối gói chưa duyệt.",2026-12-06
+3.2.2,Ensure packages are automatically scanned for known vulnerabilities,Manual,186,Đạt - đã xác minh,Run 47656115682 thành công trên main; local pip-audit lock ứng dụng + bốn CI locks và npm audit không có vulnerability,Theo dõi schedule với lock hiện tại và cả tool locks.,2026-12-06
+3.2.3,Ensure packages are automatically scanned for license implications,Manual,187,Đã triển khai - chờ chạy GitHub,scripts/check-dependency-artifacts.py; local Apache-2.0/BSD-3-Clause/MIT/MPL-2.0 được duyệt ở 5 wheel + 1 npm artifact,Chạy job license trên GitHub và lưu output của cả Python và npm.,2026-12-06
+3.2.4,Ensure packages are automatically scanned for ownership change,Manual,189,Đã triển khai - chờ chạy GitHub,ownership-monitor.yml cron và PR; local khớp 5 PyPI maintainer sets và 1 npm owner set,Chạy job trên GitHub; rà soát thay role ở PyPI bằng nguồn độc lập nếu cần.,2026-12-06
+4.1.1,Ensure all artifacts are signed by the build pipeline itself,Manual,192,Đã triển khai - chờ chạy GitHub,app-build.yml giới hạn job ký OIDC vào main; verifies archive/build.info/SBOM,Chạy trên main và thử xác minh ngoài workflow.,2026-12-06
+4.1.2,Ensure artifacts are encrypted before distribution,Manual,195,Đã triển khai - chờ chạy GitHub,artifact-encryption.yml tải ciphertext; scripts/artifact-crypto.py local round trip và tamper PASS,Chạy GitHub với recipient setup; xác nhận artifact không chứa plaintext.,2026-12-06
+4.1.3,Ensure only authorized platforms have decryption capabilities of artifacts,Manual,196,Cần chạy script gh/UI,"API trusted-decryption có reviewer, prevent_self_review=true và branch main; secret listing 403; test sai khóa local bị từ chối","Xác minh secret phạm vi, tắt admin bypass, duyệt và chạy authorized-decryption trên main.",2026-12-06
+4.2.1,Ensure the authority to certify artifacts is limited,Manual,199,Đã triển khai - chờ chạy GitHub,app-build.yml quyền id-token/attestations chỉ trong job ký; verify-build-attestations.sh khóa signer,"Chứng minh một workflow, SHA, ref hoặc runner khác bị từ chối.",2026-12-06
+4.2.2,Ensure number of permitted users who may upload new artifacts is minimized,Manual,200,Cần chạy script gh/UI,app-build.yml chỉ job Release có contents:write và environment release-publishing,"Tạo environment, khóa tag/immutability, kiểm tra repo publishers và quyền upload.",2026-12-06
+4.2.3,Ensure user access to the package registry utilizes Multi-Factor Authentication (MFA),Manual,201,Ngoài phạm vi / Cần Enterprise,Lab không quản trị private package registry; CI chỉ tiêu thụ npm và PyPI public,"Khi thêm registry, cưỡng chế MFA cho nhóm publisher và admin.",2026-12-06
+4.2.4,Ensure user management of the package registry is not local,Manual,202,Ngoài phạm vi / Cần Enterprise,Lab không quản trị private package registry; docs/REMAINING_GITHUB_SETTINGS.vi.md có kế hoạch IAM/SSO,Kết nối quản lý user tập trung khi thêm registry.,2026-12-06
+4.2.5,Ensure anonymous access to artifacts is revoked,Manual,203,Ngoài phạm vi / Cần Enterprise,Repo và lab release artifacts có phạm vi public; ciphertext chỉ là fixture bảo vệ,"Dùng private registry/storage với anonymous disabled, thử truy cập không đăng nhập.",2026-12-06
+4.2.6,Ensure minimum number of administrators are set for the package registry,Manual,205,Ngoài phạm vi / Cần Enterprise,Chưa có private package registry trong lab,"Chọn, ghi và rà soát nhóm administrator tối thiểu khi tạo registry.",2026-12-06
+4.3.1,Ensure all signed artifacts are validated upon uploading the package registry,Manual,208,Ngoài phạm vi / Cần Enterprise,app-build.yml xác minh asset trước GitHub Release; lab không có policy admission của package registry,Bật và kiểm thử policy từ chối artifact thiếu hoặc sai chữ ký ở registry.,2026-12-06
+4.3.2,Ensure all versions of an existing artifact have their signatures validated,Manual,210,Ngoài phạm vi / Cần Enterprise,Script verify-build-attestations.sh kiểm asset của commit riêng; chưa có tổ chức quản trị registry,Kiểm kê phiên bản trong registry và xác minh toàn bộ digest/chữ ký khi có registry.,2026-12-06
+4.3.3,Ensure changes in package registry configuration are audited,Manual,212,Ngoài phạm vi / Cần Enterprise,Lab không có private package registry; docs/CIS_OPERATIONS.vi.md yêu cầu audit IAM và config,"Bật, xuất và định kỳ rà soát audit log registry khi triển khai.",2026-12-06
+4.3.4,Ensure webhooks of the repository are secured,Manual,214,Cần chạy script gh/UI,setup.sh --webhook quản lý repo webhook; API hooks 403,"Xác minh HTTPS, HMAC, replay và đã loại bỏ webhook không dùng.",2026-12-06
+4.4.1,Ensure artifacts contain information about their origin,Manual,216,Đạt - đã xác minh,pipeline-io.yml sinh source commit/ref/run URL và SHA-256 cho artifact; run 47658470778 success trên main,Ghi thêm SLSA provenance cho archive sau khi main chạy workflow mới.,2026-12-06
+5.1.1,Ensure deployment configuration files are separated from source code,Manual,219,Ngoài phạm vi / Cần Enterprise,deployment/lab-manifest.json tách thành directory trong repo nguồn; lab chưa có repo deployment riêng,Tạo deployment repo riêng cho môi trường thực và kiểm tra quyền.,2026-12-06
+5.1.2,Ensure changes in deployment configuration are audited,Manual,220,Cần chạy script gh/UI,"CODEOWNERS và ruleset kiểm thay đổi manifest trong Git, docs/CIS_OPERATIONS.vi.md audit; chưa có audit deployment thực",Xuất sự kiện deployment/config; nối audit log cho môi trường production.,2026-12-06
+5.1.3,Ensure scanners are in place to identify and prevent sensitive data in deployment configuration,Manual,221,Đạt - đã xác minh,"Gitleaks và Trivy quét tracked code, bao gồm Dockerfile và cấu hình; run 46996652361 success",Rà soát paths khi tách deployment repo.,2026-12-06
+5.1.4,Limit access to deployment configurations,Manual,222,Cần chạy script gh/UI,deployment/lab-manifest.json ở repo public; chưa có ACL môi trường thực,Định cấu hình IAM theo vai trò trên repo deployment và xác minh Read/Write.,2026-12-06
+5.1.5,Scan Infrastructure as Code (IaC),Manual,224,Đạt - đã xác minh,cis-scanners.yml Trivy misconfig quét IaC trong run 46996652361 trên main,Thêm phạm vi scan cho manifest khi dùng công cụ IaC khác.,2026-12-06
+5.1.6,Ensure deployment configuration manifests are verified,Manual,225,Đã triển khai - chờ chạy GitHub,"scripts/deploy-lab.py kiểm file thường, schema và byte cùng checkout; local từ chối manifest sửa đổi",Xác minh run mới và giữ bằng chứng archive sai bị từ chối.,2026-12-06
+5.1.7,"Ensure deployment configuration manifests are pinned to a specific, verified version",Manual,226,Đã triển khai - chờ chạy GitHub,"app-build.yml so git get-tar-commit-id với GITHUB_SHA; manifest khớp pinned checkout, attestation source digest","Chạy workflow main, kiểm thử digest giả hoặc manifest sửa đổi bị từ chối.",2026-12-06
+5.2.1,Ensure deployments are automated,Manual,229,Đã triển khai - chờ chạy GitHub,app-build.yml job Verify and deploy to isolated lab; deploy-lab.py triển khai tự động vào thư mục tạm,Chạy trên PR/main; đánh giá riêng nếu có môi trường chạy thật.,2026-12-06
+5.2.2,Ensure the deployment environment is reproducible,Manual,230,Đã triển khai - chờ chạy GitHub,app-build.yml tạo hai deployment sạch và diff -qr; local 2 deployment và SBOM byte-identical,Lưu run trên hosted runner và pin digest OS nếu cần production.,2026-12-06
+5.2.3,Ensure access to production environment is limited,Manual,231,Ngoài phạm vi / Cần Enterprise,Không có production đích trong deployment lab,"Cấu hình production environment có approvals, IAM và audit trước khi triển khai thực.",2026-12-06
+5.2.4,Ensure default passwords are not used,Manual,232,Đạt - đã xác minh,database_config.py lấy runtime env; lab smoke chạy env -i và không có password mặc định,Kiểm tra riêng service/registry/production nếu bổ sung.,2026-12-06

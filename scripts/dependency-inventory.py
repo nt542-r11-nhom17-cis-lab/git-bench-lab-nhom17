@@ -1,0 +1,203 @@
+"""Generate an application dependency inventory from the committed lockfiles."""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+from urllib.parse import quote, urlparse
+from urllib.request import urlopen
+
+POLICY = Path(".github/dependency-policy.json")
+NPM_SECTIONS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
+PYTHON_PIN = re.compile(r"([A-Za-z0-9_.-]+)==([A-Za-z0-9][A-Za-z0-9_.!+-]*)")
+NPM_VERSION = re.compile(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?")
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def normalize(name):
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def python_pins(path, require_hashes=False):
+    pins = {}
+    content = Path(path).read_text(encoding="utf-8").replace("\\\n", " ")
+    for line in content.splitlines():
+        requirement = line.split("#", 1)[0].strip()
+        if not requirement:
+            continue
+        pin, *hashes = requirement.split()
+        match = PYTHON_PIN.fullmatch(pin)
+        if not match or bool(hashes) != require_hashes:
+            raise ValueError(f"{path}: invalid requirement {pin}")
+        if any(not re.fullmatch("--hash=sha256:[0-9a-f]{64}", item) for item in hashes):
+            raise ValueError(f"{path}: invalid SHA-256 for {pin}")
+        name, version = match.groups()
+        key = normalize(name)
+        if key in pins:
+            raise ValueError(f"{path}: duplicate package {key}")
+        pins[key] = version
+    return pins
+
+
+def npm_packages():
+    manifest = read_json("package.json")
+    lockfile = read_json("package-lock.json")
+    if lockfile["lockfileVersion"] != 3:
+        raise ValueError("Expected npm lockfile version 3")
+    packages = lockfile["packages"]
+    for section in NPM_SECTIONS:
+        direct = manifest.get(section, {})
+        if direct != packages[""].get(section, {}):
+            raise ValueError(f"npm manifest and lockfile differ in {section}")
+        for name, version in direct.items():
+            if not NPM_VERSION.fullmatch(version):
+                raise ValueError(f"npm package must be pinned: {name}@{version}")
+    for path, package in packages.items():
+        if not path:
+            continue
+        name = path.rsplit("node_modules/", 1)[-1]
+        resolved = urlparse(package["resolved"])
+        if resolved.scheme != "https" or resolved.netloc != "registry.npmjs.org":
+            raise ValueError(f"Unapproved npm registry for {path}")
+        if not re.fullmatch(r"sha512-[A-Za-z0-9+/]{86}==", package["integrity"]):
+            raise ValueError(f"Missing SHA-512 integrity: {path}")
+        if not path.startswith("node_modules/") or not NPM_VERSION.fullmatch(package["version"]):
+            raise ValueError(f"Unsupported npm lockfile entry: {path}")
+        yield path, name, package["version"]
+
+
+def inventory(policy):
+    locked_python = python_pins("requirements.lock", require_hashes=True)
+    if not locked_python or not python_pins("requirements.txt").items() <= locked_python.items():
+        raise ValueError("Python lockfile must include every pinned direct requirement")
+    locked_npm = {(name, version) for _, name, version in npm_packages()}
+    locked = {
+        "python": set(locked_python.items()),
+        "npm": locked_npm,
+    }
+    for key, ecosystem in (("python", "pypi"), ("npm", "npm")):
+        approved = {(name, item["version"]) for name, item in policy[key].items()}
+        if approved != locked[key]:
+            raise ValueError(f"{key}: unapproved {sorted(locked[key] - approved)}, "
+                             f"missing {sorted(approved - locked[key])}")
+        for name, version in locked[key]:
+            yield ecosystem, name, version
+
+
+def fetch(host, path):
+    if host not in {"pypi.org", "registry.npmjs.org"} or not path.startswith("/"):
+        raise ValueError("An approved HTTPS registry and absolute path are required")
+    # Only the two fixed HTTPS registries above can be used here.
+    with urlopen(f"https://{host}{path}", timeout=20) as response:  # nosec B310
+        destination = urlparse(response.geturl())
+        if destination.scheme != "https" or destination.netloc != host:
+            raise ValueError(f"Unexpected redirect for {host}{path}")
+        return response.read()
+
+
+def package_metadata(ecosystem, name, version):
+    encoded = quote(name, safe="")
+    if ecosystem == "pypi":
+        return json.loads(fetch("pypi.org", f"/pypi/{encoded}/{quote(version, safe='')}/json"))
+    return json.loads(fetch("registry.npmjs.org", f"/{encoded}"))
+
+
+class PyPIMaintainers(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.accounts = set()
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "a" and "sidebar-section__maintainer" in attributes.get("class", "").split():
+            account = re.fullmatch(r"/user/([A-Za-z0-9_.-]+)/", attributes.get("href", ""))
+            if account:
+                self.accounts.add(account[1].casefold())
+
+
+def check_ownership(packages, policy):
+    failures = []
+    for ecosystem, name, version in packages:
+        if ecosystem == "pypi":
+            parser = PyPIMaintainers()
+            parser.feed(fetch("pypi.org", f"/project/{quote(name, safe='')}/").decode("utf-8"))
+            observed = parser.accounts
+            approved = {account.casefold() for account in policy["python"][name]["accounts"]}
+        else:
+            metadata = package_metadata(ecosystem, name, version)
+            observed = {entry["name"].casefold() for entry in metadata["maintainers"]}
+            approved = {account.casefold() for account in policy["npm"][name]["accounts"]}
+        if not observed or observed != approved:
+            failures.append(f"{ecosystem}/{name}: added={sorted(observed - approved)}, "
+                            f"removed={sorted(approved - observed)}")
+        else:
+            print(f"{ecosystem}/{name}: approved publisher accounts match ({len(observed)})")
+    if failures:
+        raise ValueError("Maintainer inventory differs:\n" + "\n".join(failures))
+
+
+def timestamp(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def check_age(packages, policy):
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=60)
+    recent = []
+    for ecosystem, name, version in packages:
+        metadata = package_metadata(ecosystem, name, version)
+        if ecosystem == "pypi":
+            dates = [item["upload_time_iso_8601"] for item in metadata["urls"] if not item["yanked"]]
+        else:
+            dates = [metadata["time"][version]]
+        newest_file = max(map(timestamp, dates))
+        reference = f"{ecosystem}/{name}@{version}"
+        print(f"{reference}: published through {newest_file.isoformat()}")
+        if newest_file < cutoff:
+            continue
+        exception = policy["age_exceptions"].get(reference)
+        if (exception and now < timestamp(exception["expires_utc"])
+                and ecosystem == "pypi" and metadata["vulnerabilities"] == []):
+            if not Path(exception["record"].split("#", 1)[0]).is_file():
+                raise ValueError(f"Missing exception record for {reference}")
+            print(f"EXCEPTION: {reference} until {exception['expires_utc']} ({exception['record']})")
+        else:
+            recent.append(reference)
+    if recent:
+        raise ValueError("Versions must be older than 60 days: " + ", ".join(recent))
+
+
+def write_sbom(destination, packages):
+    components = [
+        {
+            "type": "library",
+            "name": name,
+            "version": version,
+            "purl": f"pkg:{ecosystem}/{quote(name, safe='/')}@{quote(version, safe='')}",
+        }
+        for ecosystem, name, version in packages
+    ]
+    document = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1, "components": components}
+    destination.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sbom", type=Path)
+    parser.add_argument("--check-age", action="store_true")
+    parser.add_argument("--check-ownership", action="store_true")
+    args = parser.parse_args()
+    policy = read_json(POLICY)
+    packages = sorted(inventory(policy))
+    print(f"Verified {len(packages)} locked application dependencies against policy")
+    if args.check_age:
+        check_age(packages, policy)
+    if args.check_ownership:
+        check_ownership(packages, policy)
+    if args.sbom:
+        write_sbom(args.sbom, packages)

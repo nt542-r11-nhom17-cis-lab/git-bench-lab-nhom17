@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   check-ownership:
+    # Keep this context while the currently active branch ruleset uses it.
     name: Verify npm package ownership
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -29,32 +30,5 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Compare package owners
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          echo "Fetching current npm owners..."
-          npm owner ls is-number > current-raw.txt
-
-          awk '{print $1}' current-raw.txt \
-            | LC_ALL=C sort -u > current.txt
-
-          printf '%s\n' \
-            doowb \
-            jonschlinkert \
-            realityking \
-            | LC_ALL=C sort -u > approved.txt
-
-          echo "Approved owners:"
-          cat approved.txt
-
-          echo "Current owners:"
-          cat current.txt
-
-          if ! diff -u approved.txt current.txt; then
-            echo "::error::Package ownership changed!"
-            exit 1
-          fi
-
-          echo "PASS: Package ownership unchanged"
+      - name: Compare npm owners and public PyPI maintainer accounts
+        run: python3 scripts/dependency-inventory.py --check-ownership
