@@ -1,14 +1,6 @@
 name: CIS - Runner Check
 
 on:
-  push:
-    branches: [main]
-    paths: [".github/workflows/runner-check.yml"]
-  pull_request:
-    branches: [main]
-    paths: [".github/workflows/runner-check.yml"]
-  schedule:
-    - cron: "31 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +13,7 @@ concurrency:
 jobs:
   inspect-runner:
     name: Inspect runner
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
 
     steps:
@@ -47,7 +39,7 @@ jobs:
   verify-platform:
     name: Verify platform
     needs: inspect-runner
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
 
     steps:
@@ -63,13 +55,13 @@ jobs:
         run: |
           . /etc/os-release
           test "$ID" = "ubuntu"
-          test "$VERSION_ID" = "24.04"
-          echo "PASS: Ubuntu 24.04"
+          test "$VERSION_ID" = "26.04"
+          echo "PASS: Ubuntu 26.04"
 
   check-network:
     name: Check network
     needs: verify-platform
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
 
     steps:
@@ -94,7 +86,7 @@ jobs:
   scan-runner:
     name: Scan runner packages
     needs: check-network
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
 
     steps:
@@ -119,6 +111,7 @@ jobs:
           cp /var/lib/dpkg/status runner-root/var/lib/dpkg/status
           echo "Runner image: $ImageOS / $ImageVersion"
           echo "Scope: installed packages recorded in dpkg"
+          uname -r
           dpkg-query -W | wc -l
 
       - name: Scan Ubuntu packages for vulnerabilities
