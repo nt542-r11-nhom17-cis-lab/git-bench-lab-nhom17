@@ -194,17 +194,61 @@ def check_age(packages, policy):
         raise ValueError("Versions must be older than 60 days: " + ", ".join(recent))
 
 
+def python_dependency_edges(lock, direct):
+    parents = {}
+    current = None
+    reading_via = False
+    for line in lock.read_text(encoding="utf-8").splitlines():
+        pin = PYTHON_PIN.match(line)
+        if pin:
+            current = normalize(pin[1])
+            reading_via = False
+        elif current and re.match(r"^    # via(?: |$)", line):
+            reference = line.strip().removeprefix("# via").strip()
+            reading_via = not reference
+            if reference and not reference.startswith("-"):
+                parents.setdefault(current, set()).add(normalize(reference))
+        elif current and reading_via and line.startswith("    #   "):
+            reference = line.strip().removeprefix("#").strip()
+            if not reference.startswith("-"):
+                parents.setdefault(current, set()).add(normalize(reference))
+        else:
+            reading_via = False
+    for child, packages in parents.items():
+        for parent in packages:
+            yield parent, child
+    missing = set(python_pins(lock, require_hashes=True)) - direct.keys() - parents.keys()
+    if missing:
+        raise ValueError(f"Missing dependency provenance in Python lock: {sorted(missing)}")
+
+
 def write_sbom(destination, packages):
+    refs = {(ecosystem, name): f"pkg:{ecosystem}/{quote(name, safe='/')}@{quote(version, safe='')}"
+            for ecosystem, name, version in packages}
     components = [
-        {
-            "type": "library",
-            "name": name,
-            "version": version,
-            "purl": f"pkg:{ecosystem}/{quote(name, safe='/')}@{quote(version, safe='')}",
-        }
+        {"type": "library", "name": name, "version": version,
+         "purl": refs[ecosystem, name], "bom-ref": refs[ecosystem, name]}
         for ecosystem, name, version in packages
     ]
-    document = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1, "components": components}
+    root = "cis-github-lab"
+    graph = {reference: set() for reference in refs.values()}
+    direct_python = python_pins("requirements.txt")
+    graph[root] = {refs["pypi", name] for name in direct_python}
+    for parent, child in python_dependency_edges(Path("requirements.lock"), direct_python):
+        graph[refs["pypi", parent]].add(refs["pypi", child])
+
+    npm_lock = read_json("package-lock.json")["packages"]
+    for location, record in npm_lock.items():
+        reference = refs["npm", location.rsplit("node_modules/", 1)[-1]] if location else root
+        sections = NPM_SECTIONS if not location else ("dependencies", "optionalDependencies", "peerDependencies")
+        graph[reference].update(refs["npm", name] for section in sections for name in record.get(section, {}))
+
+    document = {
+        "bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
+        "metadata": {"component": {"type": "application", "name": root, "bom-ref": root}},
+        "components": components,
+        "dependencies": [{"ref": ref, "dependsOn": sorted(children)} for ref, children in sorted(graph.items())],
+    }
     destination.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
 
 

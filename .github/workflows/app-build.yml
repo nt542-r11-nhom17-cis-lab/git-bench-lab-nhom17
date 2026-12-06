@@ -30,8 +30,17 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Build application archive and SBOM
-        run: bash scripts/build-artifacts.sh dist
+      - name: Build application archive and SBOM with resource monitoring
+        run: bash scripts/monitor-build.sh "$RUNNER_TEMP/resources.tsv" bash scripts/build-artifacts.sh dist
+
+      - name: Retain resource evidence per build worker
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-build-resources-${{ matrix.replica }}
+          path: ${{ runner.temp }}/resources.tsv
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Save build outputs for comparison
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -50,7 +59,7 @@ jobs:
       - name: Download both independent builds
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: cis-lab-build-*
+          pattern: cis-lab-build-[ab]
           path: replicas
 
       - name: Compare build outputs byte for byte
@@ -97,10 +106,11 @@ jobs:
             dist/cis-lab.tar
             dist/cis-lab.cdx.json
       - name: Sign the SBOM bound to the source archive digest
-        uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2.4.0
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: dist/cis-lab.tar
-          sbom-path: dist/cis-lab.cdx.json
+          predicate-type: https://cyclonedx.org/bom
+          predicate-path: dist/cis-lab.cdx.json
       - name: Verify source commit, workflow identity and SBOM predicate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -127,7 +137,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the three release-shaped outputs
-        run: bash scripts/build-artifacts.sh dist
+        run: bash scripts/monitor-build.sh "$RUNNER_TEMP/resources.tsv" bash scripts/build-artifacts.sh dist
       - name: Sign output digests
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
@@ -136,10 +146,11 @@ jobs:
             dist/cis-lab.tar
             dist/cis-lab.cdx.json
       - name: Sign the SBOM predicate for the archive
-        uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2.4.0
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: dist/cis-lab.tar
-          sbom-path: dist/cis-lab.cdx.json
+          predicate-type: https://cyclonedx.org/bom
+          predicate-path: dist/cis-lab.cdx.json
       - name: Verify signatures and reject tampered bytes and the wrong ref
         env:
           GH_TOKEN: ${{ github.token }}
@@ -215,3 +226,9 @@ jobs:
           bash scripts/verify-build-attestations.sh dist
           gh release create "$RELEASE_TAG" --verify-tag --generate-notes -- \
             dist/build.info dist/cis-lab.tar dist/cis-lab.cdx.json
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG")
+          for file in build.info cis-lab.tar cis-lab.cdx.json; do
+            expected="sha256:$(sha256sum "dist/$file" | cut -d' ' -f1)"
+            actual=$(jq -er --arg file "$file" '.assets[] | select(.name == $file) | .digest' <<< "$release")
+            test "$actual" = "$expected"
+          done

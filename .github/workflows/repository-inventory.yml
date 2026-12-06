@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/repository-inventory.yml
       - scripts/repository-inventory.py
+      - .github/public-repository-inventory.json
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,12 @@ jobs:
         shell: bash
         run: |
           gh api "repos/$GITHUB_REPOSITORY" > "$RUNNER_TEMP/repository.json"
+          gh api --paginate "orgs/$GITHUB_REPOSITORY_OWNER/repos?type=public&per_page=100" |
+            jq -s '[.[][] | {full_name, visibility, archived, pushed_at}]' > "$RUNNER_TEMP/organization.json"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
+            jq -s '[.[][] | select(.head.repo.full_name == .base.repo.full_name) | .head.ref] | unique' > "$RUNNER_TEMP/open-pr-branches.json"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" |
+            jq -s '[.[][] | select(.protected) | .name]' > "$RUNNER_TEMP/protected-branches.json"
           gh api --paginate "repos/$GITHUB_REPOSITORY/forks?per_page=100" | jq -s . > "$RUNNER_TEMP/forks.json"
           git for-each-ref --format='%(refname:strip=3)%09%(committerdate:iso-strict)' \
             refs/remotes/origin/ > "$RUNNER_TEMP/branches.tsv"

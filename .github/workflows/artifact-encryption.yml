@@ -33,6 +33,38 @@ jobs:
             --index-url https://pypi.org/simple --require-hashes --only-binary=:all: -r ci/cryptography.lock
           "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py test
 
+      - name: Encrypt with an ephemeral recipient
+        run: |
+          set -euo pipefail
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUNNER_TEMP/cis-fixture-private.pem" 2>/dev/null
+          RECIPIENT_PUBLIC_KEY="$(openssl pkey -in "$RUNNER_TEMP/cis-fixture-private.pem" -pubout)" \
+            "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py encrypt --directory sample-ciphertext
+
+      - name: Upload encrypted fixture only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-encryption-proof
+          path: |
+            sample-ciphertext/message.enc
+            sample-ciphertext/key.wrapped
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Download encrypted fixture
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cis-encryption-proof
+          path: ${{ runner.temp }}/cis-received
+
+      - name: Check artifact file set and authenticate downloaded content
+        run: |
+          set -euo pipefail
+          test "$(ls -A "$RUNNER_TEMP/cis-received" | paste -sd ',')" = 'key.wrapped,message.enc'
+          PRIVATE_KEY_PEM="$(cat "$RUNNER_TEMP/cis-fixture-private.pem")" \
+            "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py decrypt --directory "$RUNNER_TEMP/cis-received"
+          rm -f "$RUNNER_TEMP/cis-fixture-private.pem"
+
   encrypt-artifact:
     name: Encrypt artifact with public key
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

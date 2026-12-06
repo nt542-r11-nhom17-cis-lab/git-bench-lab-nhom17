@@ -24,7 +24,7 @@ gh attestation verify "$destination/cis-lab.tar" "${flags[@]}" \
 
 if [[ $source_ref == refs/heads/work ]]; then
     scratch=$(mktemp -d)
-    trap 'rm -f -- "$scratch/build.info"' EXIT
+    trap 'rm -f -- "$scratch/build.info"; rmdir -- "$scratch"' EXIT
     cp -- "$destination/build.info" "$scratch/build.info"
     printf 'tampered\n' >> "$scratch/build.info"
     if gh attestation verify "$scratch/build.info" "${flags[@]}"; then
