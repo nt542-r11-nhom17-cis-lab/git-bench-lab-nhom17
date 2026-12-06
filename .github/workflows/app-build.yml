@@ -2,6 +2,9 @@ name: Dedicated Application Build Pipeline
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -10,15 +13,63 @@ concurrency:
 
 jobs:
   compile-and-package:
-    name: Build sample output
+    name: Build application package (${{ matrix.replica }})
     timeout-minutes: 10
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        replica: [a, b]
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Build Artifact Only
+      - name: Build application archive and SBOM
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
           echo "Build version 1.0.0" > dist/build.info
+          git -c core.autocrlf=false -c core.eol=lf -c tar.umask=0022 \
+            archive --format=tar --prefix=cis-lab/ HEAD -- \
+            database_config.py requirements.txt requirements.lock package.json package-lock.json \
+            > dist/cis-lab.tar
+          python3 scripts/dependency-inventory.py --sbom dist/cis-lab.cdx.json
+          sha256sum dist/build.info dist/cis-lab.tar dist/cis-lab.cdx.json
+
+      - name: Save build outputs for comparison
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-build-${{ matrix.replica }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  verify-reproducibility:
+    name: Verify reproducible build and SBOM
+    needs: compile-and-package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download both independent builds
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: cis-lab-build-*
+          path: replicas
+
+      - name: Compare build outputs byte for byte
+        shell: bash
+        run: |
+          set -euo pipefail
+          for filename in build.info cis-lab.tar cis-lab.cdx.json; do
+            cmp "replicas/cis-lab-build-a/$filename" "replicas/cis-lab-build-b/$filename"
+          done
+          sha256sum replicas/cis-lab-build-a/{build.info,cis-lab.tar,cis-lab.cdx.json}
+
+      - name: Publish verified build outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-build
+          path: replicas/cis-lab-build-a/
+          if-no-files-found: error
+          retention-days: 7
