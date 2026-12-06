@@ -2,12 +2,14 @@
 
 import argparse
 from datetime import datetime, timedelta, timezone
-from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+from time import sleep
+from urllib.error import HTTPError
 from urllib.parse import quote, urlparse
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+from xmlrpc.client import Fault, dumps, loads  # nosec B411
 
 POLICY = Path(".github/dependency-policy.json")
 NPM_SECTIONS = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -89,15 +91,24 @@ def inventory(policy):
             yield ecosystem, name, version
 
 
-def fetch(host, path):
+def fetch(host, path, *, data=None, limit=None):
     if host not in {"pypi.org", "registry.npmjs.org"} or not path.startswith("/"):
         raise ValueError("An approved HTTPS registry and absolute path are required")
+    headers = {"User-Agent": "cis-github-lab/1.0"}
+    if data is not None:
+        headers["Content-Type"] = "text/xml"
+    request = Request(f"https://{host}{path}", data=data, headers=headers)
     # Only the two fixed HTTPS registries above can be used here.
-    with urlopen(f"https://{host}{path}", timeout=20) as response:  # nosec B310
+    with urlopen(request, timeout=20) as response:  # nosec B310
         destination = urlparse(response.geturl())
         if destination.scheme != "https" or destination.netloc != host:
             raise ValueError(f"Unexpected redirect for {host}{path}")
-        return response.read()
+        if limit is None:
+            return response.read()
+        data = response.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError(f"Response too large for {host}{path}")
+        return data
 
 
 def package_metadata(ecosystem, name, version):
@@ -107,27 +118,38 @@ def package_metadata(ecosystem, name, version):
     return json.loads(fetch("registry.npmjs.org", f"/{encoded}"))
 
 
-class PyPIMaintainers(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.accounts = set()
-
-    def handle_starttag(self, tag, attrs):
-        attributes = dict(attrs)
-        if tag == "a" and "sidebar-section__maintainer" in attributes.get("class", "").split():
-            account = re.fullmatch(r"/user/([A-Za-z0-9_.-]+)/", attributes.get("href", ""))
-            if account:
-                self.accounts.add(account[1].casefold())
+def pypi_roles(name):
+    request = dumps((name,), methodname="package_roles").encode("utf-8")
+    for delay in (1, 2, 4, None):
+        try:
+            xml = fetch("pypi.org", "/pypi", data=request, limit=65_536).decode("utf-8")
+            if re.search(r"<!\s*(?:DOCTYPE|ENTITY)", xml, re.IGNORECASE):
+                raise ValueError(f"Unsupported XML declaration for PyPI project {name}")
+            (roles,), _ = loads(xml)
+            break
+        except HTTPError as error:
+            if error.code != 429 or delay is None:
+                raise
+        except Fault as error:
+            if "HTTPTooManyRequests" not in error.faultString or delay is None:
+                raise
+        sleep(delay)
+    observed = set()
+    for role, account in roles:
+        if role not in {"Owner", "Maintainer"} or not re.fullmatch(r"[A-Za-z0-9_.-]+", account):
+            raise ValueError(f"Unexpected PyPI role format for {name}")
+        observed.add(f"{role.casefold()}:{account.casefold()}")
+    if not observed:
+        raise ValueError(f"PyPI returned no publisher accounts for {name}")
+    return observed
 
 
 def check_ownership(packages, policy):
     failures = []
     for ecosystem, name, version in packages:
         if ecosystem == "pypi":
-            parser = PyPIMaintainers()
-            parser.feed(fetch("pypi.org", f"/project/{quote(name, safe='')}/").decode("utf-8"))
-            observed = parser.accounts
-            approved = {account.casefold() for account in policy["python"][name]["accounts"]}
+            observed = pypi_roles(name)
+            approved = {role.casefold() for role in policy["python"][name]["roles"]}
         else:
             metadata = package_metadata(ecosystem, name, version)
             observed = {entry["name"].casefold() for entry in metadata["maintainers"]}
@@ -138,7 +160,7 @@ def check_ownership(packages, policy):
         else:
             print(f"{ecosystem}/{name}: approved publisher accounts match ({len(observed)})")
     if failures:
-        raise ValueError("Maintainer inventory differs:\n" + "\n".join(failures))
+        raise ValueError("Publisher role inventory differs:\n" + "\n".join(failures))
 
 
 def timestamp(value):
