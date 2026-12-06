@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: "31 3 * * 1"
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/runner-check.yml"]
 
 permissions:
   contents: read
@@ -78,18 +81,16 @@ jobs:
             github.com:443
           disable-telemetry: true
 
-      - name: Check outbound HTTPS access
+      - name: Assert allowed GitHub and blocked public egress
+        shell: bash
         run: |
-          for url in https://github.com https://example.com; do
-            echo "Checking $url"
-            if curl --head --silent --show-error \
-              --connect-timeout 10 --max-time 20 \
-              "$url" > /dev/null; then
-              echo "REACHABLE: $url"
-            else
-              echo "NOT REACHABLE: $url"
-            fi
-          done
+          set -euo pipefail
+          curl --head --silent --show-error --fail --connect-timeout 8 --max-time 12 https://github.com/ > /dev/null
+          if curl --head --silent --show-error --connect-timeout 8 --max-time 12 https://example.com/ > /dev/null; then
+            echo 'The worker reached an endpoint outside the declared allowlist.' >&2
+            exit 1
+          fi
+          echo 'PASS: allowed github.com is reachable; unlisted example.com is blocked.'
 
   scan-runner:
     name: Scan runner packages

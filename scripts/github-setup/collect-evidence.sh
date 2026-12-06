@@ -48,6 +48,55 @@ for endpoint in actions/permissions actions/permissions/workflow code-scanning/d
     jq -cn --arg endpoint "$endpoint" --arg outcome "$outcome" '{endpoint:$endpoint,outcome:$outcome}'
 done > "$scratch/endpoints.jsonl"
 
+# Keep only policy fields and counts. GitHub may return 403/404 for restricted settings
+# even for an authenticated repo collaborator; their status remains explicit.
+capture() {
+    local label=$1 endpoint=$2 filter=$3 result access
+    shift 3
+    if result=$(gh api "$endpoint" "$@" 2>"$scratch/error" | jq -cs "$filter"); then
+        access=accessible
+    else
+        access=$(sed -nE 's/.*\(HTTP ([0-9]{3})\).*/HTTP \1/p' "$scratch/error")
+        access=${access:-unavailable}
+        result=null
+    fi
+    jq -cn --arg label "$label" --arg access "$access" --argjson value "$result" \
+        '{check:$label,access:$access,observed:$value}'
+}
+
+org=${repo%%/*}
+{
+    capture 'Organization policy' "orgs/$org" '.[0] | {is_verified,two_factor_requirement_enabled,
+        default_repository_permission,members_can_create_repositories,members_can_delete_repositories,
+        members_can_delete_issues,members_can_create_teams}'
+    capture 'Visible org owners' "orgs/$org/members?role=admin&per_page=100" '[.[][]]|length' --paginate
+    capture 'Visible org App installations' "orgs/$org/installations?per_page=100" '.[0].total_count'
+    capture 'Organization visibility events on sampled page' "orgs/$org/audit-log?phrase=action%3Arepo.access&per_page=20" '[.[][]|.action]|length'
+    capture 'Organization ruleset events on sampled page' "orgs/$org/audit-log?phrase=action%3Arepository_ruleset&per_page=20" '[.[][]|.action]|length'
+    capture 'Repository Admins' "$api/collaborators?affiliation=all&per_page=100" '[.[][]|select(.permissions.admin==true)]|length' --paginate
+    capture 'External fork approval' "$api/actions/permissions/fork-pr-contributor-approval" '.[0].approval_policy'
+    capture 'Enabled Actions policy' "$api/actions/permissions" '.[0]|{enabled,allowed_actions,sha_pinning_required}'
+    capture 'Actions allowlist policy' "$api/actions/permissions/selected-actions" '.[0]|{github_owned_allowed,verified_allowed,patterns_allowed}'
+    capture 'Secret scanning policy' "$api" '.[0].security_and_analysis // null'
+    capture 'Active repository webhook TLS' "$api/hooks?per_page=100" '
+        [.[][]|select(.active)]|{active:length, https:([.[]|select(.config.url|startswith("https://"))]|length),
+        verify_tls:([.[]|select((.config.insecure_ssl|tostring)=="0")]|length)}' --paginate
+    for env_name in trusted-decryption release-publishing; do
+        capture "$env_name protection" "$api/environments/$env_name" '.[0]|{can_admins_bypass}'
+        capture "$env_name allowed refs" "$api/environments/$env_name/deployment-branch-policies" '.[0].branch_policies|map({name,type})'
+    done
+} > "$scratch/observed.jsonl"
+
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+jq -n --slurpfile rules "$root/docs/default-branch-ruleset.json" \
+    --slurpfile effective "$scratch/effective-rules.json" --slurpfile pr "$scratch/pr.json" '
+    def contexts: [.[]|select(.type=="required_status_checks")|.parameters.required_status_checks[].context] | unique;
+    ($rules[0].rules|contexts) as $wanted |
+    ($effective[0]|contexts) as $active |
+    ([$pr[0].checks[]|select(.conclusion=="SUCCESS" or .status=="SUCCESS")|.name]|unique) as $passed |
+    {active:$active, planned:$wanted, planned_not_active:($wanted-$active), planned_without_success:($wanted-$passed)}
+' > "$scratch/contexts.json"
+
 jq -n --arg time "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
     --slurpfile repository "$scratch/repository.json" \
     --slurpfile default_branch "$scratch/branch.json" \
@@ -58,4 +107,5 @@ jq -n --arg time "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
     --slurpfile endpoints "$scratch/endpoints.jsonl" \
     '{collected_at_utc:$time,repository:$repository[0],default_branch:$default_branch[0],
       rulesets:$rulesets[0],effective_rules:$effective_rules[0],environments:$environments[0],
-      pull_request:$pull_request[0],admin_endpoint_access:$endpoints}'
+      pull_request:$pull_request[0],admin_endpoint_access:$endpoints,
+      observed_policy:$observed,required_status_contexts:$contexts[0]}'

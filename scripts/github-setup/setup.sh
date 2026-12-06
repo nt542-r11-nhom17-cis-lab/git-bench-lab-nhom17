@@ -102,6 +102,7 @@ if [[ $mode == audit ]]; then
     jq '{full_name,visibility,default_branch,allow_merge_commit,allow_squash_merge,allow_rebase_merge,archived}' <<<"$metadata"
     report 'Effective default branch rules' "$api/rules/branches/$branch_uri" 'map({type,parameters})'
     report 'Actions' "$api/actions/permissions" '{enabled,allowed_actions,sha_pinning_required}'
+    report 'Approval for public fork PR runs' "$api/actions/permissions/fork-pr-contributor-approval" .approval_policy
     report 'Actions allowlist' "$api/actions/permissions/selected-actions" '{github_owned_allowed,verified_allowed,patterns_allowed}'
     report 'Default workflow permissions'  "$api/actions/permissions/workflow" .
     report 'Immutable releases' "$api/immutable-releases" .
@@ -360,6 +361,10 @@ step 'Repository merge settings and permission for automatic merge' gh api --met
     -F allow_merge_commit=false -F allow_squash_merge=true -F allow_rebase_merge=true -F allow_auto_merge=true
 step 'GitHub Actions least-privilege token' gh api --method PUT --silent "$api/actions/permissions/workflow" \
     -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+if [[ $(jq -r .visibility <<<"$metadata") == public ]]; then
+    step 'Require maintainer approval for external fork PR workflows' gh api --method PUT --silent \
+        "$api/actions/permissions/fork-pr-contributor-approval" -f approval_policy=all_external_contributors
+fi
 step 'Pinned GitHub Actions allowlist' enable_actions_policy
 step 'Dependabot alerts' gh api --method PUT --silent "$api/vulnerability-alerts"
 step 'Dependabot security updates' gh api --method PUT --silent "$api/automated-security-fixes"

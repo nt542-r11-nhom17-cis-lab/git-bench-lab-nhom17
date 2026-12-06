@@ -8,6 +8,8 @@ on:
       - 'scripts/verify-build-attestations.sh'
       - 'scripts/monitor-build.sh'
       - 'scripts/dependency-*.py'
+      - 'scripts/deploy-lab.py'
+      - 'scripts/deployment-audit.py'
       - 'database_config.py'
       - 'package*.json'
       - 'requirements.*'
@@ -187,6 +189,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Download verified build outputs
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -202,6 +205,20 @@ jobs:
             env -i DB_HOST=localhost DB_PORT=6543 /usr/bin/python3.12 -I "$destination/database_config.py"
           done
           diff -qr "$RUNNER_TEMP/cis-lab-a" "$RUNNER_TEMP/cis-lab-b"
+
+
+      - name: Record audited deployment configuration changes
+        env:
+          DEPLOYMENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 scripts/deployment-audit.py dist/cis-lab.tar "$RUNNER_TEMP/deployment-audit.json"
+
+      - name: Retain deployment change evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-deployment-audit
+          path: ${{ runner.temp }}/deployment-audit.json
+          retention-days: 30
+          if-no-files-found: error
 
   dependency-submission:
     name: Submit verified application dependency graph
