@@ -30,8 +30,8 @@ jobs:
       - name: Install packages
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install \
-            pip-licenses==5.5.5
+          .venv/bin/python -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/pip-licenses.lock
           .venv/bin/python -m pip --isolated install \
             --index-url https://pypi.org/simple --only-binary=:all: \
             --require-hashes -r requirements.lock
