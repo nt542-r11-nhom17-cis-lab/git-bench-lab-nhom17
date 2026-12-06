@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths: [".github/workflows/runner-check.yml"]
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/runner-check.yml"]
   schedule:
     - cron: "31 3 * * 1"
   workflow_dispatch:
@@ -78,18 +81,15 @@ jobs:
             github.com:443
           disable-telemetry: true
 
-      - name: Check outbound HTTPS access
+      - name: Enforce expected outbound HTTPS access
+        shell: bash
         run: |
-          for url in https://github.com https://example.com; do
-            echo "Checking $url"
-            if curl --head --silent --show-error \
-              --connect-timeout 10 --max-time 20 \
-              "$url" > /dev/null; then
-              echo "REACHABLE: $url"
-            else
-              echo "NOT REACHABLE: $url"
-            fi
-          done
+          curl --head --silent --show-error --fail --connect-timeout 10 --max-time 20 https://github.com/ > /dev/null
+          if curl --head --silent --show-error --connect-timeout 10 --max-time 20 https://example.com/ > /dev/null; then
+            echo "::error::Outbound request to a domain outside the allowlist succeeded"
+            exit 1
+          fi
+          echo "Allowed destination reachable and disallowed destination denied"
 
   scan-runner:
     name: Scan runner packages
@@ -126,5 +126,6 @@ jobs:
         with:
           path: runner-root
           output-format: table
-          fail-build: false
+          fail-build: true
+          severity-cutoff: medium
           cache-db: false
