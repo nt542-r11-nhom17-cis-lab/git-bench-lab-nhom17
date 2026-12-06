@@ -53,8 +53,13 @@ done > "$scratch/endpoints.jsonl"
 capture() {
     local label=$1 endpoint=$2 filter=$3 result access
     shift 3
-    if result=$(gh api "$endpoint" "$@" 2>"$scratch/error" | jq -cs "$filter"); then
-        access=accessible
+    if gh api "$endpoint" "$@" >"$scratch/response" 2>"$scratch/error"; then
+        if result=$(jq -cs "$filter" "$scratch/response" 2>/dev/null); then
+            access=accessible
+        else
+            access='unexpected response format'
+            result=null
+        fi
     else
         access=$(sed -nE 's/.*\(HTTP ([0-9]{3})\).*/HTTP \1/p' "$scratch/error")
         access=${access:-unavailable}
@@ -105,6 +110,8 @@ jq -n --arg time "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
     --slurpfile environments "$scratch/environments.json" \
     --slurpfile pull_request "$scratch/pr.json" \
     --slurpfile endpoints "$scratch/endpoints.jsonl" \
+    --slurpfile observed "$scratch/observed.jsonl" \
+    --slurpfile contexts "$scratch/contexts.json" \
     '{collected_at_utc:$time,repository:$repository[0],default_branch:$default_branch[0],
       rulesets:$rulesets[0],effective_rules:$effective_rules[0],environments:$environments[0],
       pull_request:$pull_request[0],admin_endpoint_access:$endpoints,

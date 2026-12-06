@@ -5,7 +5,7 @@ Chạy từ thư mục gốc bằng tài khoản Repo Admin. Cần quyền Org O
     bash scripts/github-setup/setup.sh --audit
     bash scripts/github-setup/setup.sh --apply
 
-Một lần áp dụng xử lý các nhóm độc lập. Script cài token Actions đọc mặc định, SHA pinning và allowlist, cấu hình merge, Dependabot, secret scanning và CodeQL khi API cho phép. Nó đồng bộ ruleset theo tên, giữ các rule bổ sung và các context đã có, đặt bảo vệ môi trường/tag và immutable releases, xác minh phạm vi khóa giải mã và điều chỉnh xác minh TLS của webhook đang hoạt động. Tài khoản Org Owner có thể chạy cùng lệnh để áp dụng base permission tối thiểu và giới hạn tạo repo của lab.
+Một lần áp dụng xử lý các nhóm độc lập. Script cài token Actions đọc mặc định, yêu cầu maintainer duyệt workflow PR từ tất cả cộng tác viên ngoài qua fork, SHA pinning và allowlist, cấu hình merge, Dependabot, secret scanning và CodeQL khi API cho phép. Nó đồng bộ ruleset theo tên, giữ các rule bổ sung và các context đã có, đặt bảo vệ môi trường/tag và immutable releases, xác minh phạm vi khóa giải mã và điều chỉnh xác minh TLS của webhook đang hoạt động. Tài khoản Org Owner có thể chạy cùng lệnh để áp dụng base permission tối thiểu và giới hạn tạo repo của lab.
 
 Script giữ ruleset nhánh chính hiện tại nếu bất kỳ context định thêm chưa xanh trên PR được chọn. Nó tiếp tục các nhóm khác khi một endpoint báo lỗi, in nhóm chưa hoàn thành và trả mã thoát khác 0. Xem kết quả `--audit` sau khi chạy để lưu bằng chứng đã áp dụng. Việc bật tự động merge vẫn giữ yêu cầu hai review, chữ ký, CODEOWNERS và status checks.
 
@@ -18,6 +18,10 @@ Script giữ ruleset nhánh chính hiện tại nếu bất kỳ context định
 | Xoay webhook secret đã thống nhất với bên nhận | Đặt `CIS_WEBHOOK_ID` và `CIS_WEBHOOK_SECRET_FILE`. Script xác minh URL đã là HTTPS và bật kiểm TLS; receiver phải thực thi HMAC và chống phát lại. |
 
 Nếu gói hoặc token từ chối API quản trị, lưu mã HTTP và tên nhóm từ `--audit`. Với repo public, kiểm tra danh sách [GitHub Actions được duyệt](github-actions-allowlist.json) trước khi đổi policy. Rule mới chỉ được áp dụng sau khi PR có bằng chứng context xanh. Mọi giá trị bí mật được cấp riêng từ người có quyền.
+
+Để lưu kết quả đọc sau khi áp dụng, chạy từ root repo. JSON ghi context đang bắt buộc, context có thể thêm, trạng thái đọc của audit log, fork approval, môi trường và số webhook TLS. Các mục không có quyền đọc có mã HTTP và giá trị rỗng. Dữ liệu không chứa secret hoặc URL webhook.
+
+    bash scripts/github-setup/collect-evidence.sh nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17 8 > cis-owner-evidence.json
 
 ## Thao tác trên GitHub không được API thiết lập trong lab
 

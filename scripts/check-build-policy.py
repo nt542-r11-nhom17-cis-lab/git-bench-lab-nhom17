@@ -40,7 +40,11 @@ def check_policy():
                 raise ValueError(f"{path}: unpinned GitHub Action {ref}")
             if not ref.startswith(("actions/", "github/")) and ref not in allowed:
                 raise ValueError(f"{path}: {ref} missing from the reviewed allowlist")
-    print(f"Validated pins for {len(tooling)} CI lockfiles and {len(sources)} workflows")
+    dockerfile = Path("Dockerfile").read_text(encoding="utf-8")
+    image_refs = re.findall(r"^FROM\s+(\S+)", dockerfile, re.IGNORECASE | re.MULTILINE)
+    if not image_refs or any(not re.fullmatch(r"[^@\s]+@sha256:[0-9a-f]{64}", image) for image in image_refs):
+        raise ValueError("The lab Dockerfile must use a digest-pinned base image")
+    print(f"Validated pins for {len(tooling)} CI lockfiles, {len(sources)} workflows and the lab base image")
 
 
 if __name__ == "__main__":
