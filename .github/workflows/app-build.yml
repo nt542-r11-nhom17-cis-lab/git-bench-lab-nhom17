@@ -258,16 +258,16 @@ jobs:
           git -c http.followRedirects=false fetch --no-tags origin "refs/tags/$RELEASE_TAG"
           test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
           bash scripts/verify-build-attestations.sh dist
-          release_path="repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG"
-          if release=$(gh api "$release_path" 2>"$RUNNER_TEMP/cis-release-lookup.err"); then
-            printf 'Reviewing existing release or draft for %s\n' "$RELEASE_TAG"
-          elif grep -q '(HTTP 404)' "$RUNNER_TEMP/cis-release-lookup.err"; then
+          find_release() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq -sc --arg tag "$RELEASE_TAG" '[.[][] | select(.tag_name == $tag)] |
+                  if length > 1 then error("ambiguous release tag") else .[0] end'
+          }
+          release=$(find_release)
+          if [[ "$release" == null ]]; then
             gh release create "$RELEASE_TAG" --draft --verify-tag --generate-notes -- \
               dist/build.info dist/cis-lab.tar dist/cis-lab.cdx.json
-            release=$(gh api "$release_path")
-          else
-            cat "$RUNNER_TEMP/cis-release-lookup.err" >&2
-            exit 1
+            release=$(find_release)
           fi
           jq -e '[.assets[].name] | sort == ["build.info","cis-lab.cdx.json","cis-lab.tar"]' <<< "$release"
           for file in build.info cis-lab.tar cis-lab.cdx.json; do
@@ -276,5 +276,7 @@ jobs:
             test "$actual" = "$expected"
           done
           if jq -e .draft <<< "$release" >/dev/null; then
-            gh release edit "$RELEASE_TAG" --draft=false
+            id=$(jq -er .id <<< "$release")
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false |
+              jq -e '.draft == false and .published_at != null'
           fi
