@@ -55,7 +55,13 @@ jobs:
         with:
           persist-credentials: false
       - name: Run Actionlint CI Scanner (CIS 1.5.2)
-        uses: rhysd/actionlint@62dc61a45fc95efe8c800af7a557ab0b9165d63b # v1.7.1
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.1/actionlint_1.7.1_linux_amd64.tar.gz -o "$archive"
+          printf '%s  %s\n' f53c34493657dfea83b657e4b62cc68c25fbc383dff64c8d581613b037aacaa3 "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color=false
 
   trivy-comprehensive-scanner:
     timeout-minutes: 15

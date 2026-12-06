@@ -2,6 +2,16 @@ name: Dedicated Application Build Pipeline
 on:
   push:
     branches: [main, work]
+    paths:
+      - '.github/workflows/app-build.yml'
+      - 'scripts/build-artifacts.sh'
+      - 'scripts/verify-build-attestations.sh'
+      - 'scripts/monitor-build.sh'
+      - 'scripts/dependency-*.py'
+      - 'database_config.py'
+      - 'package*.json'
+      - 'requirements.*'
+      - 'deployment/**'
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -192,6 +202,30 @@ jobs:
             env -i DB_HOST=localhost DB_PORT=6543 /usr/bin/python3.12 -I "$destination/database_config.py"
           done
           diff -qr "$RUNNER_TEMP/cis-lab-a" "$RUNNER_TEMP/cis-lab-b"
+
+  dependency-submission:
+    name: Submit verified application dependency graph
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify-reproducibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # The GitHub dependency submission endpoint requires repository Contents write.
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cis-lab-build
+          path: dist
+      - name: Submit locked npm and PyPI components and edges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/dependency-submission.py dist/cis-lab.cdx.json > "$RUNNER_TEMP/cis-dependencies.json"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input "$RUNNER_TEMP/cis-dependencies.json"
 
   release:
     name: Verify and publish attested release assets

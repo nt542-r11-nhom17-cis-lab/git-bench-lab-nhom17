@@ -1,0 +1,47 @@
+"""Verify the repository-controlled dependency pins and workflow action allowlist."""
+
+from importlib import import_module
+from pathlib import Path
+import re
+
+import yaml
+
+deps = import_module("dependency-inventory")
+
+
+def actions(value):
+    if isinstance(value, dict):
+        if "uses" in value:
+            yield value["uses"]
+        for child in value.values():
+            yield from actions(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from actions(child)
+
+
+def check_policy():
+    tooling = sorted(Path("ci").glob("*.in"))
+    if not tooling:
+        raise ValueError("No CI tool manifests found")
+    for manifest in tooling:
+        pinned = deps.python_pins(manifest)
+        resolved = deps.python_pins(manifest.with_suffix(".lock"), require_hashes=True)
+        if not pinned or not pinned.items() <= resolved.items():
+            raise ValueError(f"CI tool inputs do not match the hashed lock for {manifest}")
+
+    configuration = deps.read_json("docs/github-actions-allowlist.json")
+    allowed = set(configuration["patterns_allowed"])
+    sources = sorted(Path(".github/workflows").glob("*.yml"))
+    for path in sources:
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for ref in actions(workflow):
+            if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref):
+                raise ValueError(f"{path}: unpinned GitHub Action {ref}")
+            if not ref.startswith(("actions/", "github/")) and ref not in allowed:
+                raise ValueError(f"{path}: {ref} missing from the reviewed allowlist")
+    print(f"Validated pins for {len(tooling)} CI lockfiles and {len(sources)} workflows")
+
+
+if __name__ == "__main__":
+    check_policy()

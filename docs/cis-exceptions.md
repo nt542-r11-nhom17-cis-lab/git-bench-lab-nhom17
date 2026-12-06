@@ -1,8 +1,8 @@
-# Ngoại lệ CIS GitHub Benchmark v1.2.0
+# Hồ sơ ngoại lệ CIS GitHub Benchmark v1.2.0
 
 ## CIS 3.1.8 — certifi
 
-**Phạm vi và trạng thái.** Ứng dụng trong `nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17`, duy nhất phiên bản `certifi==2026.10.18` trong `requirements.lock`. Ngoại lệ được ghi nhận ngày 2026-12-06 và chờ Repo Admin cùng người phụ trách bảo mật xem xét. Hết hiệu lực lúc 00:00 UTC ngày 2026-12-18. Đầu mối theo dõi là nhóm CODEOWNERS.
+**Phạm vi và trạng thái.** Ứng dụng trong `nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17`, duy nhất phiên bản `certifi==2026.10.18` trong `requirements.lock`. Ngoại lệ được ghi nhận ngày 2026-12-06 và chờ Repo Admin cùng người phụ trách bảo mật xem xét. Hết hiệu lực lúc 00:00 UTC ngày 2026-12-18. Đầu mối theo dõi là nhóm CODEOWNERS, Repo Admin phê duyệt đề xuất. Rà soát trong mỗi lần quét dependency hằng tuần và bắt buộc tại thời điểm đủ 60 ngày.
 
 **Căn cứ.** PyPI ghi file cuối của bản vá được công bố lúc `2026-10-18T16:21:07.655710Z`. Ngày kiểm tra 2026-12-06, bản này đã khoảng 49 ngày tuổi và API PyPI cho phiên bản trả `vulnerabilities: []`. Tất cả 22 bản ổn định, không bị yanked, đủ tuổi và tương thích với ràng buộc `certifi>=2023.5.7` của Requests đều có GHSA-6q48-6c7w-9gw2 / PYSEC-2026-4320. Khoảng ảnh hưởng theo GitHub là `>= 2019.03.09, < 2026.10.18`. Các bản phát hành sau bản vá còn mới hơn. [PyPI certifi 2026.10.18](https://pypi.org/pypi/certifi/2026.10.18/json) · [PyPI certifi](https://pypi.org/pypi/certifi/json) · [GitHub Advisory](https://github.com/advisories/GHSA-6q48-6c7w-9gw2)
 
@@ -12,7 +12,7 @@
 
 ## Căn cứ phạm vi cho 16 khuyến nghị
 
-Phạm vi đánh giá là repository public của nhóm, GitHub-hosted Actions và deployment mô phỏng trên runner. Các dòng dưới đây giải thích trạng thái **Ngoài phạm vi / Cần Enterprise** trong ma trận. Đây là ghi nhận phạm vi và điều kiện để đánh giá lại. Ngoại lệ có thời hạn ở trên áp dụng riêng cho CIS 3.1.8.
+Phạm vi đánh giá là repository public của nhóm, GitHub-hosted Actions và deployment mô phỏng trên runner. Các dòng dưới đây giải thích trạng thái **Ngoài phạm vi / Cần Enterprise** trong ma trận. Mỗi mã có một hồ sơ đề nghị miễn trừ ngày 2026-12-07. Các quyết định đều đang chờ Org Owner hoặc nhóm trưởng và đầu mối bảo mật cùng xem xét theo phần Exceptions của CIS. Ngày duyệt, người duyệt, quyết định chấp nhận rủi ro và liên kết biên bản được ghi khi phê duyệt. Nếu phạm vi, gói GitHub hoặc môi trường thay đổi, mở lại hồ sơ ngay.
 
 | CIS | Căn cứ kỹ thuật và bằng chứng trong lab | Điều kiện để đánh giá lại |
 | --- | --- | --- |
@@ -34,6 +34,29 @@ Phạm vi đánh giá là repository public của nhóm, GitHub-hosted Actions v
 | 5.2.3 | Job `Verify and deploy to isolated lab` chỉ cài tệp thử nghiệm vào thư mục tạm của runner. Lab không có production endpoint, người vận hành hoặc danh tính production để giới hạn. | Cấu hình production environment và quyền IAM, yêu cầu approvals, rồi kiểm tra trace của một deployment được phép và một deployment bị từ chối. |
 
 Các nguồn dùng để xác định khả năng cấu hình gồm [xác minh domain](https://docs.github.com/en/organizations/managing-organization-settings/verifying-or-approving-a-domain-for-your-organization), [SSH certificate authorities](https://docs.github.com/en/enterprise-cloud@latest/organizations/managing-git-access-to-your-organizations-repositories/about-ssh-certificate-authorities), [IP allow list](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization), [quyền GitHub Packages](https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages) và [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations).
+
+## Đánh giá rủi ro và lịch tái xét từng hồ sơ
+
+Người phụ trách trong bảng chuẩn bị đánh giá và lưu biên bản. Nhóm trưởng và đầu mối bảo mật ghi riêng quyết định cho từng mã. Ngày tái xét tính theo giờ Việt Nam.
+
+| CIS | Rủi ro còn lại | Biện pháp bù trừ hiện có | Phụ trách | Chu kỳ hoặc điều kiện kích hoạt | Rà soát trước |
+| --- | --- | --- | --- | --- | --- |
+| 1.3.6 | Lời mời ngoài miền có thể cấp quyền cho danh tính cá nhân chưa được xác minh. | CODEOWNERS và ruleset chặn nhập mã vào main nếu thiếu duyệt. Kiểm kê membership và MFA theo checklist của Owner. | Org Owner | Hằng tháng và khi thêm hệ thống danh tính | 2027-01-07 |
+| 1.3.10 | Thông báo có thể mang nội dung công việc tới hộp thư ngoài miền kiểm soát. | SECURITY.md hướng dẫn báo riêng tư. Gitleaks quét bí mật và CODEOWNERS rà soát thay đổi. | Org Owner | Hằng quý và khi xác minh domain | 2027-03-07 |
+| 1.3.11 | Không có SSH CA tập trung để thu hồi quyền qua chứng thư ngắn hạn. | Git dùng HTTPS; ruleset yêu cầu commit được ký, xác minh PR và cấm bypass. Quyền API dùng token theo phạm vi trong setup.sh. | Org Owner | Hằng quý và trước khi cho phép SSH | 2027-03-07 |
+| 1.3.12 | Đăng nhập hoặc Git từ mạng ngoài danh sách không bị lọc ở phía organization. | Ruleset giữ approvals và chữ ký; job kiểm tra runner dùng Harden Runner riêng. Checklist Owner kiểm tra MFA để giảm rủi ro danh tính. | Org Owner | Hằng tháng và khi đổi runner hoặc mạng | 2027-01-07 |
+| 2.2.2 | Runner kéo công cụ runtime, có thể nhận nội dung đổi hoặc không truy cập được nguồn. | Workflow pin SHA, kiểm lock SHA-256/SHA-512 và xác minh provenance của wheel/gói; workflow commit qua CODEOWNERS. | Maintainer CI | Hằng tháng và khi đổi action/runner | 2027-01-07 |
+| 2.2.5 | Thiếu cảm biến runtime toàn diện ở mọi worker khiến hành vi bất thường khó phát hiện. | GitHub-hosted VM theo job, quyền token tối thiểu, Harden Runner ở job mẫu, Trivy/CodeQL/Gitleaks, báo cáo tài nguyên của build-artifacts. | Maintainer CI | Hằng tháng và khi đổi mô hình runner | 2027-01-07 |
+| 2.3.3 | Ảnh hưởng cùng nền tảng có thể tác động đồng thời đến orchestrator và kho artifact. | Artifact có retention ngắn, checksum, OIDC provenance và verification; fixture nhạy cảm được mã hóa trước upload. | Repo Admin | Hằng quý và trước phân phối ngoài lab | 2027-03-07 |
+| 4.2.3 | Publisher registry sẽ có nguy cơ bị chiếm tài khoản nếu chỉ đăng nhập một yếu tố. | Lab chỉ đọc npm/PyPI và xác minh chữ ký provenance; release job chỉ được chạy qua environment, reviewer được cấu hình riêng. | Đầu mối bảo mật chuỗi cung ứng | Hằng quý và trước khi tạo publisher | 2027-03-07 |
+| 4.2.4 | Danh tính cục bộ phân tán có thể giữ quyền sau offboarding. | Workflow dùng GitHub token theo job và GitHub OIDC; nhóm kiểm kê danh tính và quyền cấp qua GitHub, hướng dẫn ở CIS_OPERATIONS.vi.md. | Org Owner | Hằng quý và trước khi tạo registry | 2027-03-07 |
+| 4.2.5 | Artifact public có thể bị tải ẩn danh ngoài mục đích phân phối dự kiến. | Chỉ phát hành dữ liệu được phép công khai; workflow mã hóa kiểm file set chỉ có ciphertext và có khóa môi trường riêng. | Repo Admin | Hằng tháng và trước khi xử lý dữ liệu nhạy cảm | 2027-01-07 |
+| 4.2.6 | Quá nhiều registry admin làm tăng rủi ro thay cấu hình hoặc asset trái phép. | Quyền ghi release tách thành job riêng; môi trường có reviewer và kiểm tra admin bypass trước khi bật release. | Org Owner | Hằng quý và trước khi tạo registry | 2027-03-07 |
+| 4.3.1 | Kênh registry khác có thể nhận artifact chưa ký nếu bỏ qua gate release. | app-build.yml xác minh signature/provenance, ref, SHA, SBOM trước upload và so digest do GitHub trả sau upload. | Maintainer CI | Hằng tháng và trước khi bật ingestion ngoài release | 2027-01-07 |
+| 4.3.2 | Artifact lịch sử thiếu bằng chứng có thể được tải lại và dùng ngoài ý muốn. | Verifier khóa SHA/ref/signer và duyệt từng asset; setup.sh cấu hình immutable releases và ruleset chống sửa/xóa tag phiên bản. | Repo Admin | Hằng tháng và trước lần audit kho đầu tiên | 2027-01-07 |
+| 4.3.3 | Đổi cấu hình registry không có audit trail sẽ khó điều tra sự cố. | Mã release và cấu hình setup được Git theo dõi, reviewers kiểm soát thay đổi, GitHub giữ run và access metadata của repo. | Repo Admin | Hằng quý và trước khi ứng dụng có registry riêng | 2027-03-07 |
+| 5.1.1 | Quyền truy cập cùng repo có thể dẫn đến thay manifest khi đổi ứng dụng. | Manifest trong thư mục deployment, CODEOWNERS và ruleset áp dụng cho toàn repo; job xác minh dữ liệu theo đúng commit. | Maintainer triển khai | Hằng tháng và trước khi tách môi trường thật | 2027-01-07 |
+| 5.2.3 | Nếu dùng cấu hình lab cho production, người có quyền ghi repo có thể tiếp cận luồng triển khai không phù hợp. | Smoke test chỉ dùng thư mục tạm trên runner; app-build.yml chỉ cho job publish dùng environment và quyền ghi được giới hạn. | Org Owner và Maintainer triển khai | Hằng quý và trước khi tạo production | 2027-03-07 |
 
 ## Giới hạn phép kiểm tuổi gói 3.1.8
 

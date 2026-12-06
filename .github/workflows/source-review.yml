@@ -19,10 +19,15 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Scan Python with Bandit
+      - name: Install the locked Bandit environment
         run: |
           python -m venv "$RUNNER_TEMP/bandit"
           "$RUNNER_TEMP/bandit/bin/pip" --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/bandit.lock
+      - name: Verify CI dependency pins and allowlist
+        run: |
+          "$RUNNER_TEMP/bandit/bin/python" scripts/check-build-policy.py
+      - name: Run Bandit
+        run: |
           "$RUNNER_TEMP/bandit/bin/bandit" -r . --exclude ./.git
 
   issue-link:
