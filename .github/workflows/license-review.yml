@@ -30,8 +30,11 @@ jobs:
       - name: Install packages
         run: |
           python3 -m venv .venv
-          .venv/bin/python -m pip install \
-            -r requirements.txt pip-licenses==5.5.5
+          .venv/bin/python -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/pip-licenses.lock
+          .venv/bin/python -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: \
+            --require-hashes -r requirements.lock
 
       - name: Display dependency licenses
         run: |
@@ -42,3 +45,26 @@ jobs:
           .venv/bin/pip-licenses \
             --allow-only="Apache Software License;MIT;BSD-3-Clause;Mozilla Public License 2.0 (MPL 2.0)"
 
+  npm-license-review:
+    name: Scan npm package licenses
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: npm ci --registry=https://registry.npmjs.org/ --ignore-scripts --no-audit --no-fund
+      - name: Enforce approved npm licenses
+        run: |
+          node <<'JS'
+          const fs = require('node:fs');
+          const lock = require('./package-lock.json');
+          const approved = new Set(['MIT', 'Apache-2.0', 'BSD-3-Clause', 'MPL-2.0']);
+          for (const path of Object.keys(lock.packages).filter(Boolean)) {
+            const {name, license} = JSON.parse(fs.readFileSync(path + '/package.json', 'utf8'));
+            console.log(name + ': ' + license);
+            if (!approved.has(license)) {
+              throw new Error('Unapproved or missing license for ' + name);
+            }
+          }
+          JS

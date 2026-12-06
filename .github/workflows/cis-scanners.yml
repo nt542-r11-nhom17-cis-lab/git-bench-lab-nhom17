@@ -25,10 +25,16 @@ jobs:
           fetch-depth: 0
       - name: Run Gitleaks (CIS 1.5.1)
         run: |
-          wget -q https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz
-          tar -xzf gitleaks_8.18.4_linux_x64.tar.gz
+          set -euo pipefail
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --proto '=https' --fail --silent --show-error --location --retry 2 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d "$archive" \
+            | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
           mkdir -p reports
-          ./gitleaks detect --source . --redact --report-format json --report-path reports/gitleaks.json
+          "$RUNNER_TEMP/gitleaks" detect --source . --redact --report-format json --report-path reports/gitleaks.json
 
       - name: Save redacted Gitleaks evidence
         if: always()

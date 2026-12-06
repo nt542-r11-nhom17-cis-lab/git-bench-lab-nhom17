@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "python": "3.12",
+  "entrypoint": "database_config.py",
+  "files": [
+    "database_config.py",
+    "package.json",
+    "package-lock.json",
+    "requirements.txt",
+    "requirements.lock"
+  ]
+}

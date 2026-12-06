@@ -21,5 +21,5 @@ jobs:
       - name: Scan Python with Bandit
         run: |
           python -m venv "$RUNNER_TEMP/bandit"
-          "$RUNNER_TEMP/bandit/bin/pip" install bandit==1.8.6
+          "$RUNNER_TEMP/bandit/bin/pip" --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/bandit.lock
           "$RUNNER_TEMP/bandit/bin/bandit" -r . --exclude ./.git
