@@ -1,5 +1,5 @@
 {
-  "collected_at_utc": "2026-12-06T17:27:11Z",
+  "collected_at_utc": "2026-12-06T17:34:07Z",
   "repository": {
     "full_name": "nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17",
     "visibility": "public",
@@ -137,7 +137,7 @@
     "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8",
     "state": "OPEN",
     "isDraft": false,
-    "headRefOid": "c7b6d616703e88afb4a69f6017af64ed46ba1075",
+    "headRefOid": "a276b15a50ac4ba5de1144f28a26e5f3054a1596",
     "baseRefName": "main",
     "mergeStateStatus": "BLOCKED",
     "reviewDecision": "REVIEW_REQUIRED",
@@ -145,208 +145,136 @@
     "auto_merge_scheduled": false,
     "checks": [
       {
-        "name": "Verify artifact encryption in isolation",
-        "status": "COMPLETED",
-        "conclusion": "FAILURE",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971302/job/146175296255"
-      },
-      {
-        "name": "Build application package (${{ matrix.replica }})",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966064/job/146175280780"
+        "name": "Build application package (a)",
+        "status": "QUEUED",
+        "conclusion": "",
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674677/job/146177893609"
       },
       {
         "name": "Scan workflow configuration",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971329/job/146175296390"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674771/job/146177547165"
       },
       {
         "name": "Gitleaks Secret Scanner",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971359/job/146175296530"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674638/job/146177546470"
       },
       {
         "name": "Enforce approved dependency policy",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971405/job/146175296648"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674609/job/146177546084"
       },
       {
         "name": "Scan Python dependencies",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971320/job/146175296636"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674620/job/146177546185"
       },
       {
         "name": "Scan Python package licenses",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971357/job/146175296398"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674628/job/146177546519"
       },
       {
         "name": "Verify npm package ownership",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971397/job/146175296434"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674793/job/146177547034"
+      },
+      {
+        "name": "Verify artifact encryption in isolation",
+        "status": "COMPLETED",
+        "conclusion": "SUCCESS",
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674994/job/146177548087"
       },
       {
         "name": "Analyze (actions)",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966658/job/146175285123"
-      },
-      {
-        "name": "Build application package (a)",
-        "status": "COMPLETED",
-        "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971380/job/146175296869"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679669995/job/146177535027"
       },
       {
         "name": "Check branches and forks",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971293/job/146175296064"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674615/job/146177546089"
       },
       {
         "name": "Python security checks",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971360/job/146175296752"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674666/job/146177546484"
       },
       {
         "name": "Analyze (python)",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966658/job/146175284867"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679669995/job/146177534953"
       },
       {
         "name": "Build application package (b)",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971380/job/146175296596"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674677/job/146177891533"
       },
       {
         "name": "Encrypt artifact with public key",
         "status": "COMPLETED",
         "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971302/job/146175297572"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674994/job/146177549826"
       },
       {
         "name": "Verify OIDC signatures on work without releasing artifacts",
         "status": "COMPLETED",
         "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971380/job/146175298057"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674677/job/146177892411"
       },
       {
         "name": "Actionlint CI Scanner",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971359/job/146175296615"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674638/job/146177546754"
       },
       {
         "name": "Scan npm dependencies",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971320/job/146175296460"
-      },
-      {
-        "name": "Verify OIDC signatures on work without releasing artifacts",
-        "status": "COMPLETED",
-        "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966064/job/146175279117"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674620/job/146177546431"
       },
       {
         "name": "Link change to tracked task",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971360/job/146175296403"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674666/job/146177546715"
       },
       {
         "name": "CIS 4.1.3 - Authorized decryption",
         "status": "COMPLETED",
         "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971302/job/146175297575"
-      },
-      {
-        "name": "Verify reproducible build and SBOM",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966064/job/146175280601"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674994/job/146177550013"
       },
       {
         "name": "Trivy Security Scanner",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971359/job/146175296649"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674638/job/146177546843"
       },
       {
         "name": "Verify minimum package age",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971320/job/146175296595"
-      },
-      {
-        "name": "Verify reproducible build and SBOM",
-        "status": "COMPLETED",
-        "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971380/job/146175350350"
-      },
-      {
-        "name": "Sign and verify build outputs and SBOM",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971380/job/146175420060"
-      },
-      {
-        "name": "Sign and verify build outputs and SBOM",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966064/job/146175280794"
-      },
-      {
-        "name": "Submit verified application dependency graph",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971380/job/146175420350"
-      },
-      {
-        "name": "Submit verified application dependency graph",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966064/job/146175280747"
-      },
-      {
-        "name": "Verify and deploy to isolated lab",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966064/job/146175281622"
-      },
-      {
-        "name": "Verify and deploy to isolated lab",
-        "status": "COMPLETED",
-        "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971380/job/146175418762"
-      },
-      {
-        "name": "Verify and publish attested release assets",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971380/job/146175471672"
-      },
-      {
-        "name": "Verify and publish attested release assets",
-        "status": "COMPLETED",
-        "conclusion": "SKIPPED",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678966064/job/146175281696"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674620/job/146177546413"
       },
       {
         "name": "CodeQL",
         "status": "COMPLETED",
         "conclusion": "SUCCESS",
-        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/runs/146175430491"
+        "link": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/runs/146177730594"
       }
     ]
   },
@@ -740,6 +668,210 @@
           "conclusion": "success"
         }
       ]
+    },
+    {
+      "databaseId": 47678971302,
+      "headSha": "c7b6d616703e88afb4a69f6017af64ed46ba1075",
+      "name": "CIS 4.1.2 and 4.1.3 - Protected Artifact",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47678971302",
+      "jobs": [
+        {
+          "databaseId": 146175296255,
+          "name": "Verify artifact encryption in isolation",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "databaseId": 146175297572,
+          "name": "Encrypt artifact with public key",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "databaseId": 146175297575,
+          "name": "CIS 4.1.3 - Authorized decryption",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "databaseId": 47679399180,
+      "headSha": "f3aabea42a3ed91008d27efb3f023ef60ac4a698",
+      "name": "CIS 1.5 & 2.1 Security Pipeline",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679399180",
+      "jobs": [
+        {
+          "databaseId": 146176688340,
+          "name": "Actionlint CI Scanner",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146176688547,
+          "name": "Trivy Security Scanner",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146176688609,
+          "name": "Gitleaks Secret Scanner",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "databaseId": 47679399219,
+      "headSha": "f3aabea42a3ed91008d27efb3f023ef60ac4a698",
+      "name": "Dedicated Application Build Pipeline",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679399219",
+      "jobs": [
+        {
+          "databaseId": 146176688507,
+          "name": "Build application package (b)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146176688796,
+          "name": "Build application package (a)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146176690170,
+          "name": "Verify OIDC signatures on work without releasing artifacts",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "databaseId": 146177376654,
+          "name": "Verify reproducible build and SBOM",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146177534213,
+          "name": "Verify and deploy to isolated lab",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146177535244,
+          "name": "Submit verified application dependency graph",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "databaseId": 146177535934,
+          "name": "Sign and verify build outputs and SBOM",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "databaseId": 146177891217,
+          "name": "Verify and publish attested release assets",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "databaseId": 47679399232,
+      "headSha": "f3aabea42a3ed91008d27efb3f023ef60ac4a698",
+      "name": "CIS 4.1.2 and 4.1.3 - Protected Artifact",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679399232",
+      "jobs": [
+        {
+          "databaseId": 146176688694,
+          "name": "Verify artifact encryption in isolation",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "databaseId": 146176690275,
+          "name": "Encrypt artifact with public key",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "databaseId": 146176690633,
+          "name": "CIS 4.1.3 - Authorized decryption",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "databaseId": 47679674638,
+      "headSha": "a276b15a50ac4ba5de1144f28a26e5f3054a1596",
+      "name": "CIS 1.5 & 2.1 Security Pipeline",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674638",
+      "jobs": [
+        {
+          "databaseId": 146177546470,
+          "name": "Gitleaks Secret Scanner",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146177546754,
+          "name": "Actionlint CI Scanner",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146177546843,
+          "name": "Trivy Security Scanner",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "databaseId": 47679674994,
+      "headSha": "a276b15a50ac4ba5de1144f28a26e5f3054a1596",
+      "name": "CIS 4.1.2 and 4.1.3 - Protected Artifact",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47679674994",
+      "jobs": [
+        {
+          "databaseId": 146177548087,
+          "name": "Verify artifact encryption in isolation",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "databaseId": 146177549826,
+          "name": "Encrypt artifact with public key",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "databaseId": 146177550013,
+          "name": "CIS 4.1.3 - Authorized decryption",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
     }
   ],
   "effective_repo_admin_count": 2,
@@ -755,6 +887,38 @@
       "id": 15999777930,
       "expired": false
     }
+  ],
+  "github_graphql_capabilities": {
+    "environment": {
+      "inputFields": [
+        {
+          "name": "clientMutationId"
+        },
+        {
+          "name": "environmentId"
+        },
+        {
+          "name": "waitTimer"
+        },
+        {
+          "name": "reviewers"
+        },
+        {
+          "name": "preventSelfReview"
+        }
+      ]
+    },
+    "organization": null
+  },
+  "npm_registry_package_metadata": {
+    "name": "is-number",
+    "version": "7.0.0",
+    "registry_signatures": 1,
+    "publisher_attestations": null
+  },
+  "public_attestations": [
+    77148142,
+    77148150
   ],
   "inventory_counters": {
     "branches": 9,
