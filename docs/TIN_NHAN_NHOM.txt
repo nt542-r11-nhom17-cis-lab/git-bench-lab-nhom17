@@ -1,0 +1,16 @@
+Mọi người ơi, mình đã nộp phần cá nhân trên nhánh work. Ma trận có 64 mục đã kiểm chứng, 17 hồ sơ ngoại lệ và 39 mục cần nhóm xử lý.
+
+1. Hai reviewer đủ điều kiện, trong đó có CODEOWNER theo ruleset, mở PR #8, xem Files changed và checks rồi bấm Review changes → Approve. Người có quyền chọn Squash and merge khi GitHub hiện đủ điều kiện. https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8
+
+2. Repo Admin chạy lệnh sau từ thư mục gốc.
+   bash scripts/github-setup/setup.sh --apply
+   Giữ ruleset và thêm context khi xanh; kiểm allowlist/SHA pinning, token Actions, fork approval, Dependabot, secret scanning/CodeQL, protected environments và quyền publish. Org Owner cung cấp slug team được duyệt nếu hạn chế merge. Xem kết quả từng nhóm, xử lý HTTP 403/404 bằng quyền phù hợp. Mã: 1.1.9, 1.1.15, 2.1.2, 2.1.5, 2.3.5, 2.4.2, 3.1.1, 4.2.2.
+
+3. Repo Admin và người phụ trách webhook xác nhận HTTPS, TLS, HMAC và chống replay trên endpoint đang dùng (1.4.4, 2.1.10, 4.3.4). Admin kiểm secret và approvals của trusted-decryption, rồi chạy fixture bảo vệ trên main (2.1.7, 4.1.3). Khi đã có tag main được duyệt và environment release-publishing sẵn sàng, kiểm bản release thật (2.4.1). Maintainer CI cùng Admin rà allowlist egress cho các worker còn lại (2.2.4).
+
+4. Org Owner kiểm MFA của reviewers, thành viên và outside collaborators; xem Member privileges cho tạo/xóa repo, xóa issue, tạo team và base permission; xác minh domain; rà Owner và quyền quản trị build (1.1.3, 1.2.2–1.2.4, 1.3.2–1.3.5, 1.3.8–1.3.9, 2.1.11). Xuất audit log về ruleset và thay đổi visibility; rà repo/tài khoản không hoạt động và kênh cảnh báo bất thường (1.1.19, 1.2.6–1.2.7, 1.3.1, 1.3.13). Kiểm phê duyệt cài app, app không dùng và quyền tối thiểu (1.4.1–1.4.3). Áp chính sách dependency cho các repo trong phạm vi và chọn ACL cho kho deployment thực (3.2.1, 5.1.4).
+
+5. Đầu mối chuỗi cung ứng xin SBOM, chữ ký SBOM và build provenance từ supplier còn thiếu (3.1.2, 3.1.3, 3.1.6). Nhóm trưởng và đầu mối bảo mật ghi quyết định cho 17 đề xuất, gồm certifi 3.1.8.
+
+Chi tiết và bằng chứng từng mã ở https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/blob/work/docs/CIS_HANDOFF_STATUS.md
+Hướng dẫn UI/API ở https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/blob/work/docs/REMAINING_GITHUB_SETTINGS.vi.md
