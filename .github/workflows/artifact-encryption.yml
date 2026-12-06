@@ -60,7 +60,13 @@ jobs:
       - name: Check artifact file set and authenticate downloaded content
         run: |
           set -euo pipefail
-          test "$(ls -A "$RUNNER_TEMP/cis-received" | paste -sd ',')" = 'key.wrapped,message.enc'
+          shopt -s nullglob dotglob
+          received="$RUNNER_TEMP/cis-received"
+          files=("$received"/*)
+          test "${#files[@]}" = 2
+          for name in key.wrapped message.enc; do
+            test -f "$received/$name" && test ! -L "$received/$name"
+          done
           PRIVATE_KEY_PEM="$(cat "$RUNNER_TEMP/cis-fixture-private.pem")" \
             "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py decrypt --directory "$RUNNER_TEMP/cis-received"
           rm -f "$RUNNER_TEMP/cis-fixture-private.pem"

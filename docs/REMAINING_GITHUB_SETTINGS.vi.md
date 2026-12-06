@@ -1,58 +1,34 @@
-# Hoàn tất cấu hình GitHub của lab CIS
+# Áp dụng chính sách GitHub cho lab CIS
 
-Repository đích là **nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17**. Các lệnh dưới đây dùng GitHub.com, Bash, gh và jq. Đăng nhập gh bằng tài khoản Repo Admin hoặc Org Owner với quyền API phù hợp. Thao tác environment với PEM cần thêm OpenSSL.
+Chạy từ thư mục gốc bằng tài khoản Repo Admin. Cần quyền Org Owner để sửa thiết lập toàn tổ chức. GitHub CLI đã đăng nhập và jq phải có sẵn. Lệnh audit chỉ đọc thông tin mà token hiện tại được phép truy cập.
 
-## Chạy qua GitHub CLI
+    bash scripts/github-setup/setup.sh --audit
+    bash scripts/github-setup/setup.sh --apply
 
-Từ thư mục gốc, xem bản kế hoạch hoặc đọc cấu hình hiện tại.
+Một lần áp dụng xử lý các nhóm độc lập. Script cài token Actions đọc mặc định, SHA pinning và allowlist, cấu hình merge, Dependabot, secret scanning và CodeQL khi API cho phép. Nó đồng bộ ruleset theo tên, giữ các rule bổ sung và các context đã có, đặt bảo vệ môi trường/tag và immutable releases, xác minh phạm vi khóa giải mã và điều chỉnh xác minh TLS của webhook đang hoạt động. Tài khoản Org Owner có thể chạy cùng lệnh để áp dụng base permission tối thiểu và giới hạn tạo repo của lab.
 
-    scripts/github-setup/setup.sh --plan --ruleset --codeql --environment
-    scripts/github-setup/setup.sh --audit
+Script giữ ruleset nhánh chính hiện tại nếu bất kỳ context định thêm chưa xanh trên PR được chọn. Nó tiếp tục các nhóm khác khi một endpoint báo lỗi, in nhóm chưa hoàn thành và trả mã thoát khác 0. Xem kết quả `--audit` sau khi chạy để lưu bằng chứng đã áp dụng. Việc bật tự động merge vẫn giữ yêu cầu hai review, chữ ký, CODEOWNERS và status checks.
 
-Lệnh áp dụng cấu hình repo, Actions và Dependabot.
-
-    scripts/github-setup/setup.sh --apply
-
-Bật tùy chọn tương ứng khi có quyền và đã xác nhận giá trị cần áp dụng.
-
-| Tùy chọn | Phạm vi và thứ tự |
+| Nếu cần cấu hình riêng | Input tùy chọn trước cùng lệnh |
 | --- | --- |
-| `--ruleset` | Đồng bộ ruleset `CIS default branch`. Ruleset hiện tại là [28615472](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules/28615472). Chạy sau khi các check mới xuất hiện và xanh trên PR mẫu. Script upsert theo tên, giữ loại rule bổ sung và status context đã có, cập nhật rule PR, nhắm nhánh mặc định và bỏ bypass cho ruleset do lab quản lý. |
-| `--merge-team SLUG` | Tạo ruleset cập nhật nhánh mặc định riêng, chỉ team được chỉ định có bypass kiểu Pull request cho rule Update; rule PR và status checks ở ruleset chính vẫn áp dụng. Dùng team đã có quyền Write và xác minh bằng PR với từng vai trò. |
-| `--codeql` | Bật CodeQL default setup nếu chưa được cấu hình. Run [47617506718](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47617506718) đã phân tích Actions và Python trên `main`; Admin xác nhận cấu hình hiện hành trước khi thay đổi. |
-| `--environment --reviewer LOGIN --reviewer LOGIN` | Tạo/cập nhật `trusted-decryption` và `release-publishing`, chặn tự duyệt, chỉ cho nhánh `main`, giới hạn 1–6 reviewer. Nếu có reviewer đã được cấu hình, có thể bỏ cờ reviewer để giữ danh sách hiện tại. GitHub yêu cầu một reviewer trong danh sách phê duyệt deployment. |
-| `--environment --public-key FILE --private-key FILE` | Kiểm tra cặp RSA, cập nhật biến repo `ARTIFACT_RECIPIENT_PUBLIC_KEY_PEM` và secret environment `ARTIFACT_DECRYPTION_PRIVATE_KEY_PEM`. Dùng file PEM bảo vệ ở máy admin, cấp khóa ít nhất 2048 bit và giữ khóa riêng ngoài lịch sử Git. |
-| `--webhook ID --webhook-secret-file FILE` | Cập nhật webhook repo đã có qua HTTPS, cưỡng chế xác minh TLS và nhập secret từ stdin. Phối hợp với bên nhận trước khi xoay secret, sau đó xác minh thử delivery. |
-| `--org` | Quyền Org Owner. Đặt base permission `none` và giới hạn tạo repo cho Owner trên toàn org. Chạy sau khi kiểm tra các quyền team đang dùng. |
+| Giới hạn merge vào đúng team được duyệt | Đặt `CIS_MERGE_TEAM` thành slug team có quyền Write. Khi chưa có team được duyệt, script giữ rule hiện tại và báo rõ thiếu input. |
+| Chọn PR làm bằng chứng cho context | Đặt `CIS_CHECK_PR`. Mặc định dùng PR #8. |
+| Tạo environment với reviewers đã được duyệt | Mặc định giữ reviewers hiện có hoặc lấy reviewers của `trusted-decryption` cho `release-publishing`. Admin có thể truyền tối đa sáu cờ `--reviewer LOGIN`. |
+| Cấp hoặc xoay khóa giải mã | Đặt `CIS_ARTIFACT_PUBLIC_KEY_FILE` và `CIS_ARTIFACT_PRIVATE_KEY_FILE` trỏ tới cặp PEM đã duyệt. Script so dấu vân tay khóa và gửi khóa riêng qua stdin vào đúng environment. |
+| Xoay webhook secret đã thống nhất với bên nhận | Đặt `CIS_WEBHOOK_ID` và `CIS_WEBHOOK_SECRET_FILE`. Script xác minh URL đã là HTTPS và bật kiểm TLS; receiver phải thực thi HMAC và chống phát lại. |
 
-Ví dụ đồng bộ ruleset sau khi PR mẫu đã chạy.
+Nếu gói hoặc token từ chối API quản trị, lưu mã HTTP và tên nhóm từ `--audit`. Với repo public, kiểm tra danh sách [GitHub Actions được duyệt](github-actions-allowlist.json) trước khi đổi policy. Rule mới chỉ được áp dụng sau khi PR có bằng chứng context xanh. Mọi giá trị bí mật được cấp riêng từ người có quyền.
 
-    scripts/github-setup/setup.sh --apply --ruleset
+## Thao tác trên GitHub không được API thiết lập trong lab
 
-Trước khi áp dụng, lưu snapshot từ `--audit`. Sau khi chạy, so sánh audit trước/sau và xác minh từng job. Mỗi thao tác API lưu độc lập. Nếu một thao tác lỗi, kiểm tra audit và chạy lại với cùng cờ sau khi xử lý lỗi. Các endpoint trả 403 cho token tích hợp trong phiên này gồm Actions permissions, secrets, webhook, Dependabot alerts/updates và CodeQL default setup. Dùng token phù hợp; 403 chỉ thể hiện giới hạn của token kiểm tra.
+1. **PR #8 → Files changed → Review changes → Approve.** Hai reviewer đủ điều kiện, gồm CODEOWNER theo ruleset, duyệt commit hiện tại. Kiểm tra các checks và xử lý thread. Người có quyền bấm **Squash and merge** sau khi đủ điều kiện, hoặc lên lịch auto-merge sau khi script bật tùy chọn cấp repo. [PR #8](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8)
+2. **Organization → Settings → Authentication security và Member privileges.** Kiểm tra Require two-factor authentication cho thành viên và outside collaborators. Xác nhận chính sách tạo team, xóa issue, xóa/chuyển repo. Các trường đọc được ở REST không có đối số ghi tương ứng trong PATCH organization. [Member privileges](https://docs.github.com/en/organizations/managing-organization-settings/managing-member-privileges-in-your-organization)
+3. **Organization → Settings → Third-party access.** Bật quy trình phê duyệt app, kiểm tra các installation và quyền của chúng. Xác minh domain của tổ chức trong **Verified and approved domains** nếu tổ chức có domain để xác minh. [Thiết lập tổ chức](https://docs.github.com/en/organizations/managing-organization-settings)
+4. **Repository → Settings → Environments → release-publishing và trusted-decryption.** Bỏ chọn cho phép admin bỏ qua protection rules nếu tùy chọn đang bật. Chạy lại `--apply` để bật biến release sau khi script đọc được approver, branch policy và admin bypass đã tắt. [Thiết lập môi trường](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 
-## Các mục cần thao tác Admin, Org Owner hoặc Enterprise
+## Công việc quản trị đòi hỏi quyết định hoặc hạ tầng
 
-| CIS | Việc cần thực hiện và bằng chứng cần lưu |
-| --- | --- |
-| 1.1.2, 1.1.3, 1.1.9, 1.1.15 | Repo Settings → Rules → Rulesets. Kiểm tra PR liên kết issue thật, hai người duyệt có MFA, tất cả context vừa thêm xuất hiện, team làm merge có quyền phù hợp. Lưu một PR hợp lệ và một PR bị chặn khi thiếu điều kiện. |
-| 1.1.8, 1.1.19, 1.2.5–1.2.7 | Duyệt artifact `repository-inventory` hằng tuần. Đối chiếu cả org với audit log, tải sự kiện thay ruleset, visibility, fork, archive; lưu phạm vi và người duyệt. Nếu audit log API/stream bị giới hạn theo gói, dùng Organization Settings → Audit log để xuất bằng chứng có thể lấy hoặc chuyển sang gói hỗ trợ. Xem [audit log GitHub](https://docs.github.com/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/reviewing-the-audit-log-for-your-organization). |
-| 1.2.2–1.2.4, 1.3.2, 1.3.8 | Org Settings → Member privileges. Chạy `--org` cho quyền tạo repo và base permission. Kiểm tra riêng quyền xóa/chuyển repo và xóa issue. Kiểm soát việc tạo team qua mô hình quản trị org và UI nếu gói cung cấp tùy chọn; lưu thiết lập công khai của org và danh sách account được ủy quyền. |
-| 1.3.1, 1.3.3, 1.3.7, 2.1.5, 2.1.11, 2.3.5 | Org People và Repo Collaborators and teams. Định kỳ rà soát người dùng ngoài org, tài khoản không hoạt động, quyền Owner, hai Repo Admin được chỉ định và quyền khởi chạy build. Kiểm tra quyền thừa kế qua team, GITHUB_TOKEN và tác tử tự động. |
-| 1.3.4, 1.3.5 | Org Settings → Authentication security. Kiểm tra/cưỡng chế 2FA sau khi thông báo thành viên; kiểm tra riêng outside collaborators và quyền merge. Sử dụng secret scanning push protection và mặc định token Read tại Repo Settings → Actions → General. |
-| 1.3.6, 1.3.9–1.3.12 | Xác minh domain và badge với domain tổ chức sở hữu; giới hạn email notification cho verified domains. Với nhãn mời theo email công ty, SSH CA và IP allow list, dùng chính sách tổ chức/enterprise phù hợp. SAML/IdP, Enterprise Managed Users, SSH CA và IP allow list phụ thuộc gói, mô hình danh tính và khả năng tổ chức. |
-| 1.3.13, 1.4.1–1.4.3 | Bật quy trình rà soát audit log/alert, kiểm soát phê duyệt cài GitHub Apps/OAuth Apps tại Org Settings → Third-party access. Lập danh sách installation, permissions, repos và owner, rà soát mỗi quý và thu hồi installation dư sau khi phê duyệt. |
-| 1.4.4, 2.1.10, 4.3.4 | Rà soát webhooks của repo, org và hệ thống build; chạy lệnh xoay secret cho từng repo webhook hiện có. Bên nhận kiểm tra HMAC SHA-256 qua `X-Hub-Signature-256` trên body gốc bằng so sánh thời gian hằng và quản lý trùng delivery ID. Lưu chứng cứ delivery đúng được chấp nhận và delivery sai chữ ký bị từ chối. |
-| 2.1.2, 2.1.7, 2.2.4, 2.2.5, 2.2.8 | Xác nhận SHA pinning và allowlist Actions, kể cả dependency lồng nhau. Xem xét runner image bất biến, egress policy, runtime security/giám sát tài nguyên toàn bộ workers nếu cần kiểm soát đầy đủ. Lab đang dùng image do GitHub cập nhật và runner hardening ở workflow kiểm tra runner. |
-| 2.3.3, 4.2.1–4.2.6, 4.3.1–4.3.3 | Muốn đánh giá phần registry/storage đầy đủ, chọn kho riêng tư có IAM/SSO, giới hạn publisher, bắt buộc attestation khi upload và audit log. Sau khi tạo, kiểm kê tất cả version và xác minh attestation cho từng version. GitHub Actions artifacts/release công khai của lab có phạm vi khác kho package riêng tư. |
-| 3.1.1, 3.1.2, 3.1.4, 3.2.1 | Actions → General → Allowed actions and reusable workflows, duyệt chính sách ở mức org cho action theo SHA ở Git, giữ phép dùng GitHub Actions đã duyệt và thêm action lồng nhau khi cần. Kiểm tra Dependency Graph cho npm và PyPI, triển khai policy khoá gói cho mọi repo trong org và yêu cầu SBOM nhà cung cấp theo quy trình vận hành. |
-| 5.1.1, 5.1.2, 5.1.4, 5.2.3 | Để áp dụng cho production, tạo repo deployment riêng do nhóm triển khai quản lý và thiết lập environment riêng với approvals, branch rules, audit log. Lab giữ manifest mô phỏng trong `deployment/` và chỉ triển khai vào runner cô lập. |
-
-## Release có xác minh
-
-Trong Repo Settings, bật **Immutable releases** và tắt admin bypass ở environment **release-publishing**. Bảo vệ tag `v*` khỏi cập nhật/xóa với ruleset tag và giới hạn người tạo tag. Chỉ sau khi các thiết lập đã được duyệt, đặt biến ở environment `release-publishing`.
-
-    gh api --method PUT repos/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/immutable-releases
-    gh variable set CIS_RELEASE_ENABLED --env release-publishing --body true
-
-Tạo tag hợp lệ trỏ chính xác commit trên `main`, sau đó chạy `app-build.yml` trên `main` với tham số `release_tag`. Workflow xác minh provenance, digest nguồn và signed SBOM trước khi tải ba asset. GitHub tự tạo các link Source code từ tag. Bằng chứng release ký ở đây áp dụng cho các asset do pipeline tạo. Áp dụng tương tự với environment `trusted-decryption`: tắt admin bypass, kiểm tra phạm vi secret, dispatch workflow và ghi lại reviewer, kết luận hai job và link run.
+- Owner xem báo cáo nhánh không hoạt động và repo public trước mỗi kỳ rà soát. Xóa nhánh, lưu trữ repo, thu hồi người dùng hoặc app cần biên bản duyệt đối tượng cụ thể. Audit log phải bao phủ thay đổi visibility và ruleset; snapshot public chỉ thấy trạng thái tại thời điểm chụp. Kiểm tra người trực nhận cảnh báo bất thường. [GitHub audit log](https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/reviewing-the-audit-log-for-your-organization)
+- Duyệt Owner, outside collaborators, quyền hiệu lực của repo và bằng chứng MFA. Tại lần đo của PR #8, REST trả đúng hai Repo Admin hiệu lực trong danh sách collaborators. Quyền mời/xóa thành viên và cấu hình MFA toàn tổ chức vẫn thuộc Org Owner.
+- Chỉ tạo release khi nhóm đã chọn phiên bản và có tag `vMAJOR.MINOR.PATCH` trỏ tới đúng commit main. **Actions → Dedicated Application Build Pipeline → Run workflow** với tham số `release_tag`. Workflow xác minh lại OIDC, tag, SBOM và digest từng asset, rồi đối chiếu SHA-256 từ GitHub. Với artifact mã hóa thật, chạy **Protected Artifact** trên main và duyệt môi trường giải mã.
+- Áp policy supply chain cho các repo thuộc phạm vi và lưu SBOM từ supplier có cung cấp. Dependency Snapshot job chỉ gửi graph thật trên main, nên đối chiếu GitHub Dependency Graph sau khi merge. Repository deployment riêng, immutable runner images, giám sát runtime toàn worker, Enterprise hoặc package registry cần quyết định phạm vi theo [hồ sơ ngoại lệ](cis-exceptions.md).

@@ -258,11 +258,23 @@ jobs:
           git -c http.followRedirects=false fetch --no-tags origin "refs/tags/$RELEASE_TAG"
           test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
           bash scripts/verify-build-attestations.sh dist
-          gh release create "$RELEASE_TAG" --verify-tag --generate-notes -- \
-            dist/build.info dist/cis-lab.tar dist/cis-lab.cdx.json
-          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG")
+          release_path="repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG"
+          if release=$(gh api "$release_path" 2>"$RUNNER_TEMP/cis-release-lookup.err"); then
+            printf 'Reviewing existing release or draft for %s\n' "$RELEASE_TAG"
+          elif grep -q '(HTTP 404)' "$RUNNER_TEMP/cis-release-lookup.err"; then
+            gh release create "$RELEASE_TAG" --draft --verify-tag --generate-notes -- \
+              dist/build.info dist/cis-lab.tar dist/cis-lab.cdx.json
+            release=$(gh api "$release_path")
+          else
+            cat "$RUNNER_TEMP/cis-release-lookup.err" >&2
+            exit 1
+          fi
+          jq -e '[.assets[].name] | sort == ["build.info","cis-lab.cdx.json","cis-lab.tar"]' <<< "$release"
           for file in build.info cis-lab.tar cis-lab.cdx.json; do
             expected="sha256:$(sha256sum "dist/$file" | cut -d' ' -f1)"
             actual=$(jq -er --arg file "$file" '.assets[] | select(.name == $file) | .digest' <<< "$release")
             test "$actual" = "$expected"
           done
+          if jq -e .draft <<< "$release" >/dev/null; then
+            gh release edit "$RELEASE_TAG" --draft=false
+          fi
