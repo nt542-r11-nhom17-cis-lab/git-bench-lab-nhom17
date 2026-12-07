@@ -85,9 +85,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --head --silent --show-error --fail --connect-timeout 8 --max-time 12 https://github.com/ > /dev/null
+          if ! curl --head --silent --show-error --fail --connect-timeout 8 --max-time 12 \
+            --retry 2 --retry-all-errors --retry-max-time 30 https://github.com/ >/dev/null; then
+            echo '::error::The worker could not reach the allowed github.com endpoint.'
+            exit 1
+          fi
           if curl --head --silent --show-error --connect-timeout 8 --max-time 12 https://example.com/ > /dev/null; then
-            echo 'The worker reached an endpoint outside the declared allowlist.' >&2
+            echo '::error::The worker reached example.com outside the declared allowlist.'
             exit 1
           fi
           echo 'PASS: allowed github.com is reachable; unlisted example.com is blocked.'

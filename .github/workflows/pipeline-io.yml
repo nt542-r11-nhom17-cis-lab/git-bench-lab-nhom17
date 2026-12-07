@@ -35,6 +35,7 @@ jobs:
             github.com:443
             api.github.com:443
             release-assets.githubusercontent.com:443
+            raw.githubusercontent.com:443
           disable-telemetry: true
       - name: Generate and validate output
         shell: bash
