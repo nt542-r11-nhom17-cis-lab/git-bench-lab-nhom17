@@ -180,3 +180,25 @@ Job kiểm tra mạng hoàn tất và bước kiểm kết nối cho phép/bị 
 Protected Artifact bỏ qua đúng điều kiện: fixture chỉ chạy với `pull_request`, hai job dùng mã hóa/giải mã thật chỉ chạy khi dispatch trên `main`. Manual Application Build thành công ở các job build và so sánh; OIDC trên work yêu cầu push, ký và gửi dependency graph cần `main`, deploy lab chạy trên PR hoặc trên main sau khi ký thành công, còn publish yêu cầu dispatch `main` kèm tag. Vì vậy đợt dispatch không bổ sung release có chữ ký (2.4.1), SBOM ký từ supplier (3.1.6) hay giải mã với môi trường thật (4.1.3). Kết quả giữ nguyên 64 đạt, 17 ngoại lệ phê duyệt và 39 mục cần bằng chứng hoặc thao tác bổ sung.
 
 Endpoint danh sách team của org trả HTTP 403 với token tích hợp. Hướng dẫn Owner chọn slug có quyền Write, đăng nhập Codespaces và thao tác UI cho đủ 15 nhóm ở [OWNER_QUICK_RUN.vi.md](OWNER_QUICK_RUN.vi.md).
+
+## Lượt rà soát kỹ thuật sau 7684687
+
+Actionlint 1.7.1 không báo lỗi. `python3 scripts/check-build-policy.py` xác minh 4 lock CI, 13 workflow, Docker digest và Harden Runner là bước đầu của 29 job khai báo (7 block, 22 audit). Thử đổi action bảo vệ của job build trong bản sao local bị gate từ chối. Scanner, quyền job, bảo vệ main và khóa thật vẫn theo cấu hình hiện hành. Fixture mã hóa dispatch trên work đã thành công với khóa tạm và artifact ciphertext ID 16023625836. OIDC work proof cũng thành công, artifact ID 16022334259. Deployment audit của PR lưu artifact ID 16021984692. [Mã hóa](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734838317) · [OIDC](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734830696) · [Deploy lab](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734836711)
+
+Phạm vi đếm là YAML trong repo. Các job ma trận dùng cùng bước guard cho từng replica. Workflow mặc định do GitHub quản lý như CodeQL nằm ngoài cây YAML này. Audit thu dữ liệu runner để chuẩn bị allowlist. Các job dùng registry, quét, OIDC, dịch vụ lưu artifact hoặc release cần đo và kiểm tiếp trước khi bật block. CIS 2.2.4 chưa đủ bằng chứng cưỡng chế mọi worker và CIS 2.2.5 vẫn là ngoại lệ đã duyệt về bảo vệ runtime đầy đủ.
+
+Cả 13 context trong ruleset đề xuất đã xanh trên PR #8 tại commit kỹ thuật. Ruleset hiện hữu yêu cầu 9 context, nên Owner vẫn cần áp dụng phần cấu hình bổ sung và kiểm tra lại kết quả ở head hiện tại. [Checks PR #8](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8/checks)
+
+Snapshot commit `f65af0e7185c7862df72e5bfc993e84618cccba4`: 23 lượt, 21 thành công, 0 lỗi, 2 trạng thái khác. Kết quả từng lần chạy và SHA được lưu trong [snapshot Actions](evidence/work-runner-coverage-runs.json). Các job cần main, release tag, review môi trường hoặc điều kiện event cụ thể được đánh giá theo workflow YAML.
+
+Kết quả ma trận vẫn là **64 đạt đã xác minh, 17 ngoại lệ đã phê duyệt, 39 còn cần bằng chứng hoặc thao tác**. [Ma trận đủ 120 mã](cis-controls.csv) · [Hướng dẫn Owner cho 15 nhóm HTTP 403](OWNER_QUICK_RUN.vi.md)
+
+| Bước cần hoàn tất | Mã CIS liên quan |
+| --- | --- |
+| Hai reviewer duyệt PR #8; Owner xác nhận MFA của người duyệt | 1.1.3 |
+| Repo Admin/Org Owner áp chính sách hoặc bổ sung bằng chứng quyền, audit, membership và ứng dụng | 1.1.9, 1.1.15, 1.1.19, 1.2.2, 1.2.3, 1.2.4, 1.2.6, 1.2.7, 1.3.1, 1.3.2, 1.3.3, 1.3.4, 1.3.5, 1.3.8, 1.3.9, 1.3.13, 1.4.1, 1.4.2, 1.4.3, 2.1.5, 2.1.11, 2.3.5, 3.1.1, 3.2.1, 4.2.2 |
+| Merge theo ruleset rồi kiểm khóa và release thật trên main với reviewer môi trường | 2.1.7, 2.4.1, 4.1.3 |
+| Owner phối hợp hệ thống nhận webhook để kiểm TLS, HMAC và chống phát lại | 1.4.4, 2.1.10, 4.3.4 |
+| Maintainer CI và quản trị nền tảng chốt allowlist, ảnh runner và khóa runtime còn do nhà cung cấp quản lý | 2.1.2, 2.2.4, 2.4.2 |
+| Nhà cung cấp cung cấp provenance và SBOM ký theo từng artifact | 3.1.2, 3.1.3, 3.1.6 |
+| Owner và nhóm triển khai xác minh quyền cấu hình triển khai thực tế | 5.1.4 |
