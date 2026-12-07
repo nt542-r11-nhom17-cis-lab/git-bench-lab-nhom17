@@ -81,15 +81,6 @@
     "workflowName": "CIS 3.2.1 - Dependency Usage Policy"
   },
   {
-    "conclusion": "",
-    "databaseId": 47734838597,
-    "event": "workflow_dispatch",
-    "headSha": "f65af0e7185c7862df72e5bfc993e84618cccba4",
-    "status": "in_progress",
-    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734838597",
-    "workflowName": "CIS - Runner Check"
-  },
-  {
     "conclusion": "success",
     "databaseId": 47734838181,
     "event": "workflow_dispatch",
@@ -97,6 +88,15 @@
     "status": "completed",
     "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734838181",
     "workflowName": "Dedicated Application Build Pipeline"
+  },
+  {
+    "conclusion": "success",
+    "databaseId": 47734838597,
+    "event": "workflow_dispatch",
+    "headSha": "f65af0e7185c7862df72e5bfc993e84618cccba4",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734838597",
+    "workflowName": "CIS - Runner Check"
   },
   {
     "conclusion": "success",
