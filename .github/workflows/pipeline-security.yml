@@ -28,7 +28,8 @@ jobs:
           allowed-endpoints: >-
             github.com:443
             api.github.com:443
-            release-assets.githubusercontent.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
           disable-telemetry: true
       - name: Checkout workflow files
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
