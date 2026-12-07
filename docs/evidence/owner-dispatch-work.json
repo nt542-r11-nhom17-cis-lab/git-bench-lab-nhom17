@@ -1,0 +1,90 @@
+[
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:50Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484748",
+    "workflowName": "Dedicated Application Build Pipeline"
+  },
+  {
+    "conclusion": "skipped",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484492",
+    "workflowName": "CIS 4.1.2 and 4.1.3 - Protected Artifact"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484354",
+    "workflowName": "CIS 3.2.4 - Ownership Monitor"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484552",
+    "workflowName": "CIS 3.2.3 - License Review"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484336",
+    "workflowName": "Repository inventory"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484202",
+    "workflowName": "CIS - Runner Resource Monitor"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484662",
+    "workflowName": "CIS 3.2.2 - Dependency Vulnerability Scan"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484245",
+    "workflowName": "CIS 3.2.1 - Dependency Usage Policy"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484653",
+    "workflowName": "CIS - Pipeline Security Scan"
+  },
+  {
+    "conclusion": "success",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "completed",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484315",
+    "workflowName": "CIS - Pipeline Input Output"
+  },
+  {
+    "conclusion": "",
+    "createdAt": "2026-12-07T02:07:49Z",
+    "headSha": "7ed33ec824a08a7a9a0823b3f50c5ed0435e06e0",
+    "status": "in_progress",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733483773",
+    "workflowName": "CIS - Runner Check"
+  }
+]

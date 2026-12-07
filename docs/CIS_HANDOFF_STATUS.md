@@ -5,7 +5,7 @@
 | Nhóm | Số mục | Phạm vi |
 | --- | ---: | --- |
 | **A — Đã hoàn thành và kiểm chứng** | **64** | Cá nhân/repo trong phạm vi lab, dùng bằng chứng từ work/PR #8 và trạng thái repo đọc được |
-| **B — Có hồ sơ đề nghị ngoại lệ** | **17** | Có lý do, rủi ro, giảm thiểu, chủ trì và lịch rà soát; chờ quyết định chấp thuận của nhóm |
+| **B — Đã phê duyệt ngoại lệ (CIS Exception)** | **17** | Owner phê duyệt ngày 2026-12-07; có lịch tái xét |
 | **C — Cần người có quyền hoặc nhà cung cấp** | **39** | Đã hoàn thành phần chuẩn bị có thể làm trên work; còn hành động và chủ trì theo từng mã |
 | **Tổng** | **120** | Ma trận lưu đủ mã, nhóm, bằng chứng, ngày và bước tiếp theo |
 
@@ -19,7 +19,7 @@
 
 ## Đối chiếu từng mã
 
-Các mục C có phần đã làm trong cột bằng chứng, phần cần người khác trong hành động tiếp theo và cột chủ trì. Mục B là đề nghị ngoại lệ có hồ sơ. Mục A có bằng chứng trong phạm vi lab.
+Các mục C có phần đã làm trong cột bằng chứng, phần cần người khác trong hành động tiếp theo và cột chủ trì. Mục B gồm ngoại lệ được Owner phê duyệt ngày 2026-12-07. Mục A có bằng chứng trong phạm vi lab.
 
 ### A — Hoàn thành và kiểm chứng (64)
 
@@ -88,25 +88,25 @@ Các mục C có phần đã làm trong cột bằng chứng, phần cần ngư�
 - **5.2.2** — app-build.yml chạy env -i và diff -qr trên hai deployment; local trùng byte; PR #8: Verify and deploy to isolated lab (run 47675426954, job 146166222243, SHA f1656c5) Pin image nếu mở rộng production. Chủ trì — Đã kiểm chứng trong phạm vi lab.
 - **5.2.4** — database_config.py lấy runtime env; lab smoke chạy env -i và không có password mặc định Kiểm tra riêng service/registry/production nếu bổ sung. Chủ trì — Đã kiểm chứng trong phạm vi lab.
 
-### B — Hồ sơ ngoại lệ (17)
+### B — Đã phê duyệt ngoại lệ (17)
 
-- **1.3.6** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 1.3.6. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **1.3.10** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 1.3.10. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **1.3.11** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 1.3.11. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **1.3.12** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 1.3.12. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **2.2.2** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 2.2.2. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **2.2.5** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 2.2.5. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **2.3.3** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 2.3.3. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **3.1.8** — docs/cis-exceptions.md và docs/evidence/certifi-age.json: cả 22 bản tương thích đủ tuổi có PYSEC-2026-4320. Gate --check-age ghi EXCEPTION đúng pin đã vá. Repo Admin và đầu mối bảo mật phê duyệt. Kiểm lại sau 23:21:07 giờ Việt Nam ngày 17/12/2026 và đóng nếu scan sạch. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **4.2.3** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 4.2.3. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **4.2.4** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 4.2.4. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **4.2.5** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 4.2.5. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **4.2.6** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 4.2.6. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **4.3.1** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 4.3.1. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **4.3.2** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 4.3.2. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **4.3.3** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 4.3.3. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **5.1.1** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 5.1.1. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
-- **5.2.3** — docs/cis-exceptions.md có lý do riêng, rủi ro, bù trừ, vai trò phụ trách, tần suất và ngày tái xét cho 5.2.3. Nhóm trưởng và người phụ trách bảo mật ghi quyết định từng mã; vai trò chủ trì rà đúng lịch và mở lại khi phạm vi thay đổi. Chủ trì — Nhóm trưởng và đầu mối bảo mật.
+- **1.3.6** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **1.3.10** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **1.3.11** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **1.3.12** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **2.2.2** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **2.2.5** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **2.3.3** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **3.1.8** — Owner phê duyệt ngày 2026-12-07. Kiểm lại tuổi và advisory sau 23:21:07 giờ Việt Nam ngày 17/12/2026; đóng nếu đạt. Hết hiệu lực 00:00 UTC ngày 18/12/2026.
+- **4.2.3** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **4.2.4** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **4.2.5** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **4.2.6** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **4.3.1** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **4.3.2** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **4.3.3** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **5.1.1** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
+- **5.2.3** — Owner phê duyệt ngày 2026-12-07. Duy trì biện pháp bù trừ và tái xét theo lịch riêng trong docs/cis-exceptions.md.
 
 ### C — Cần thao tác hoặc bằng chứng của người khác (39)
 
@@ -149,3 +149,28 @@ Các mục C có phần đã làm trong cột bằng chứng, phần cần ngư�
 - **4.2.2** — setup.sh đồng bộ release environment/reviewers, tag rules và immutable release, chỉ đặt biến bật release nếu admin bypass đã tắt. Collector nhận HTTP 404 cho release-publishing; chỉ trusted-decryption hiện diện. Tag/release dùng cấu hình Admin chuẩn bị trong script. Admin chạy --apply và kiểm danh sách publishers. Tắt bypass trong UI nếu script báo và xác nhận tag/version đã duyệt. Chủ trì — Repo Admin và reviewer môi trường.
 - **4.3.4** — setup.sh --apply kiểm TLS cho webhook hiện hữu, hỗ trợ HMAC có secret đã duyệt; receiver được đề cập trong runbook. Đã chia HTTPS và certificate verification trong collector; quyền đọc hooks hiện 403 nên cần ảnh/chứng cứ của Admin. Chạy --apply, xác minh HMAC/body nguyên vẹn và chống replay tại receiver. Thu hồi webhook dư sau quyết định Owner. Chủ trì — Repo Admin và bên nhận webhook.
 - **5.1.4** — deployment/lab-manifest.json là mock trong repo public; không có repository deployment thật để phân cấp IAM. Nhánh mặc định có ruleset và CODEOWNERS. Manifest lab vẫn public; tài liệu deployment thật cần phạm vi đọc của Owner. Owner chọn nhóm Read/Write, đưa cấu hình thực vào repo deployment riêng khi có và thử quyền theo vai trò. Chủ trì — Org Owner và Maintainer triển khai.
+
+## Kiểm tra với quyền hiện tại
+
+- `setup.sh --audit` đọc được ruleset main (2 approvals, chữ ký, 9 check bắt buộc) và môi trường trusted-decryption chỉ cho main. Audit trả 403 với quyền Actions, allowlist, phê duyệt fork, CodeQL, Dependabot, immutable releases và webhook. Audit log org và branch policy của release-publishing trả 404. Các trường quyền org trả null. [Kết quả audit](evidence/owner-audit.log)
+- `setup.sh --apply` báo 16 nhóm chưa hoàn tất. 15 nhóm gặp HTTP 403, gồm repo/auto merge, token Actions, fork, allowlist, Dependabot alerts và updates, secret scanning/push protection, CodeQL, ruleset main, membership org, hai environments, khóa giải mã, tag/release và webhook. Nhóm giới hạn cập nhật theo team cần `CIS_MERGE_TEAM`. Chưa có nhóm nào báo áp dụng thành công. [Kết quả apply](evidence/owner-apply.log)
+- Repo Admin/Org Owner chạy lại `bash scripts/github-setup/setup.sh --apply` bằng phiên gh có quyền quản trị tương ứng. Thiết lập từ UI và các điều kiện như reviewer môi trường, khóa đúng scope, HMAC phía receiver và bằng chứng của supplier vẫn theo từng mã trong ma trận. [Hướng dẫn](REMAINING_GITHUB_SETTINGS.vi.md)
+- Hai reviewer đủ điều kiện duyệt PR #8. API trả PR mở, chưa merge và danh sách reviews rỗng tại thời điểm kiểm tra. CIS 1.1.3 còn cần bằng chứng MFA. Sau merge, các bằng chứng chỉ chạy được trên main và release thật được ghi riêng trong ma trận. [PR #8](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8)
+
+## Actions chạy thủ công trên work
+
+Đã gửi 11 dispatch trên SHA `7ed33ec`. Protected Artifact bỏ qua các job theo điều kiện event/ref của YAML. Các lần chạy thủ công dưới đây là bằng chứng trong phạm vi work. [Snapshot JSON](evidence/owner-dispatch-work.json)
+
+| Workflow | Trạng thái quan sát | Run |
+| --- | --- | --- |
+| CIS - Pipeline Input Output | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484315) |
+| CIS - Pipeline Security Scan | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484653) |
+| CIS - Runner Check | in_progress | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733483773) |
+| CIS - Runner Resource Monitor | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484202) |
+| CIS 3.2.1 - Dependency Usage Policy | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484245) |
+| CIS 3.2.2 - Dependency Vulnerability Scan | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484662) |
+| CIS 3.2.3 - License Review | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484552) |
+| CIS 3.2.4 - Ownership Monitor | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484354) |
+| CIS 4.1.2 and 4.1.3 - Protected Artifact | skipped | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484492) |
+| Dedicated Application Build Pipeline | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484748) |
+| Repository inventory | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484336) |

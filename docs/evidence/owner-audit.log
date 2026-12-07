@@ -1,0 +1,75 @@
+{
+  "full_name": "nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17",
+  "visibility": "public",
+  "default_branch": "main",
+  "allow_merge_commit": true,
+  "allow_squash_merge": true,
+  "allow_rebase_merge": true,
+  "archived": false
+}
+
+Effective default branch rules
+[{"parameters":null,"type":"deletion"},{"parameters":null,"type":"non_fast_forward"},{"parameters":null,"type":"required_linear_history"},{"parameters":null,"type":"required_signatures"},{"parameters":{"allowed_merge_methods":["squash","rebase"],"dismiss_stale_reviews_on_push":true,"dismissal_restriction":{"allowed_actors":[{"id":5,"type":"RepositoryRole"}],"enabled":true},"require_code_owner_review":true,"require_extra_approval_for_unattributed_changes":true,"require_last_push_approval":true,"required_approving_review_count":2,"required_review_thread_resolution":true,"required_reviewers":[]},"type":"pull_request"},{"parameters":{"do_not_enforce_on_create":false,"required_status_checks":[{"context":"Python security checks"},{"context":"Gitleaks Secret Scanner"},{"context":"Actionlint CI Scanner"},{"context":"Trivy Security Scanner"},{"context":"Enforce approved dependency policy"},{"context":"Scan Python dependencies"},{"context":"Scan npm dependencies"},{"context":"Scan Python package licenses"},{"context":"Verify npm package ownership"}],"strict_required_status_checks_policy":true},"type":"required_status_checks"}]
+
+Actions
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/actions/permissions#get-github-actions-permissions-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+Approval for public fork PR runs
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/actions/permissions#get-fork-pr-contributor-approval-permissions-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+Actions allowlist
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/actions/permissions#get-allowed-actions-and-reusable-workflows-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+Default workflow permissions
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/actions/permissions#get-default-workflow-permissions-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+Immutable releases
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/repos/repos#check-if-immutable-releases-are-enabled-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+CodeQL
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/code-scanning/code-scanning#get-a-code-scanning-default-setup-configuration","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+Dependabot alerts (204 indicates enabled)
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/repos/repos#check-if-vulnerability-alerts-are-enabled-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+Dependabot security updates
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/repos/repos#check-if-dependabot-security-updates-are-enabled-for-a-repository","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+Environment controls
+[{"deployment_branch_policy":{"custom_branch_policies":true,"protected_branches":false},"name":"trusted-decryption","protection_rules":[{"prevent_self_review":true,"type":"required_reviewers"},{"prevent_self_review":null,"type":"branch_policy"}]}]
+
+trusted-decryption branch restrictions
+[{"name":"main","type":"branch"}]
+
+release-publishing branch restrictions
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest/deployments/branch-policies#list-deployment-branch-policies","status":"404"}gh: Not Found (HTTP 404)
+Unverified: check REST token scopes, repository plan and access.
+
+Webhook TLS metadata
+{"message":"Resource not accessible by integration","documentation_url":"https://docs.github.com/rest/repos/webhooks#list-repository-webhooks","status":"403"}gh: Resource not accessible by integration (HTTP 403)
+Unverified: check REST token scopes, repository plan and access.
+
+Repository admin count from visible collaborators
+2
+
+Organization owners from visible membership
+0
+
+Organization privileges
+{"default_repository_permission":null,"is_verified":false,"members_can_create_repositories":null,"two_factor_requirement_enabled":null}
+
+Organization visibility audit events
+{"message":"Not Found","documentation_url":"https://docs.github.com/enterprise-cloud@latest/rest/orgs/orgs#get-the-audit-log-for-an-organization","status":"404"}gh: Not Found (HTTP 404)
+Unverified: check REST token scopes, repository plan and access.
+
+Organization ruleset audit events
+{"message":"Not Found","documentation_url":"https://docs.github.com/enterprise-cloud@latest/rest/orgs/orgs#get-the-audit-log-for-an-organization","status":"404"}gh: Not Found (HTTP 404)
+Unverified: check REST token scopes, repository plan and access.

@@ -7,7 +7,7 @@ Nhóm 17 · Repository **nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17** · Nhá
 | Nhóm | Số mục | Phạm vi |
 | --- | ---: | --- |
 | **A — Đã hoàn thành và kiểm chứng** | **64** | Cá nhân/repo trong phạm vi lab, dùng bằng chứng từ work/PR #8 và trạng thái repo đọc được |
-| **B — Có hồ sơ đề nghị ngoại lệ** | **17** | Có lý do, rủi ro, giảm thiểu, chủ trì và lịch rà soát; chờ quyết định chấp thuận của nhóm |
+| **B — Đã phê duyệt ngoại lệ (CIS Exception)** | **17** | Owner phê duyệt ngày 2026-12-07; có lịch tái xét |
 | **C — Cần người có quyền hoặc nhà cung cấp** | **39** | Đã hoàn thành phần chuẩn bị có thể làm trên work; còn hành động và chủ trì theo từng mã |
 | **Tổng** | **120** | Ma trận lưu đủ mã, nhóm, bằng chứng, ngày và bước tiếp theo |
 
@@ -33,7 +33,7 @@ Ma trận có đầy đủ 64 mã nhóm A kèm liên kết hoặc tên kiểm tr
 
 ## Nhóm B — Hồ sơ ngoại lệ
 
-Có 17 đề nghị với rủi ro, bù trừ, chủ trì và lịch tái xét, gồm 16 mục về phạm vi và ngoại lệ 3.1.8 của certifi. Nhóm trưởng và đầu mối bảo mật ghi quyết định riêng từng mục. [Hồ sơ ngoại lệ](cis-exceptions.md)
+Owner đã phê duyệt 17 ngoại lệ ngày 2026-12-07, gồm 16 mục về phạm vi và ngoại lệ 3.1.8 của certifi. Hồ sơ lưu rủi ro, biện pháp bù trừ và lịch tái xét. [Hồ sơ ngoại lệ](cis-exceptions.md)
 
 ## Nhóm C — Danh sách cần người khác thực hiện
 
@@ -56,3 +56,28 @@ Người có quyền Repo Admin hoặc Org Owner chạy lệnh sau từ thư m�
     bash scripts/github-setup/setup.sh --apply
 
 [Hướng dẫn thao tác Admin/Owner](REMAINING_GITHUB_SETTINGS.vi.md) · [Tin nhắn có thể gửi cho nhóm](TIN_NHAN_NHOM.txt) · [Tải ZIP nhánh work](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/archive/refs/heads/work.zip)
+
+## Kiểm tra với quyền hiện tại
+
+- `setup.sh --audit` đọc được ruleset main (2 approvals, chữ ký, 9 check bắt buộc) và môi trường trusted-decryption chỉ cho main. Audit trả 403 với quyền Actions, allowlist, phê duyệt fork, CodeQL, Dependabot, immutable releases và webhook. Audit log org và branch policy của release-publishing trả 404. Các trường quyền org trả null. [Kết quả audit](evidence/owner-audit.log)
+- `setup.sh --apply` báo 16 nhóm chưa hoàn tất. 15 nhóm gặp HTTP 403, gồm repo/auto merge, token Actions, fork, allowlist, Dependabot alerts và updates, secret scanning/push protection, CodeQL, ruleset main, membership org, hai environments, khóa giải mã, tag/release và webhook. Nhóm giới hạn cập nhật theo team cần `CIS_MERGE_TEAM`. Chưa có nhóm nào báo áp dụng thành công. [Kết quả apply](evidence/owner-apply.log)
+- Repo Admin/Org Owner chạy lại `bash scripts/github-setup/setup.sh --apply` bằng phiên gh có quyền quản trị tương ứng. Thiết lập từ UI và các điều kiện như reviewer môi trường, khóa đúng scope, HMAC phía receiver và bằng chứng của supplier vẫn theo từng mã trong ma trận. [Hướng dẫn](REMAINING_GITHUB_SETTINGS.vi.md)
+- Hai reviewer đủ điều kiện duyệt PR #8. API trả PR mở, chưa merge và danh sách reviews rỗng tại thời điểm kiểm tra. CIS 1.1.3 còn cần bằng chứng MFA. Sau merge, các bằng chứng chỉ chạy được trên main và release thật được ghi riêng trong ma trận. [PR #8](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8)
+
+## Actions chạy thủ công trên work
+
+Đã gửi 11 dispatch trên SHA `7ed33ec`. Protected Artifact bỏ qua các job theo điều kiện event/ref của YAML. Các lần chạy thủ công dưới đây là bằng chứng trong phạm vi work. [Snapshot JSON](evidence/owner-dispatch-work.json)
+
+| Workflow | Trạng thái quan sát | Run |
+| --- | --- | --- |
+| CIS - Pipeline Input Output | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484315) |
+| CIS - Pipeline Security Scan | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484653) |
+| CIS - Runner Check | in_progress | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733483773) |
+| CIS - Runner Resource Monitor | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484202) |
+| CIS 3.2.1 - Dependency Usage Policy | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484245) |
+| CIS 3.2.2 - Dependency Vulnerability Scan | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484662) |
+| CIS 3.2.3 - License Review | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484552) |
+| CIS 3.2.4 - Ownership Monitor | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484354) |
+| CIS 4.1.2 and 4.1.3 - Protected Artifact | skipped | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484492) |
+| Dedicated Application Build Pipeline | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484748) |
+| Repository inventory | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484336) |

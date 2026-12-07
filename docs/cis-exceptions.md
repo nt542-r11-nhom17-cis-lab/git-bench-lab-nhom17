@@ -1,18 +1,20 @@
 # Hồ sơ ngoại lệ CIS GitHub Benchmark v1.2.0
 
+**Đã phê duyệt ngoại lệ (CIS Exception) · Owner (Organization/Repo) · 2026-12-07, giờ Việt Nam.** Nguồn quyết định là xác nhận trực tiếp của Owner trong yêu cầu cập nhật hồ sơ. Quyết định áp dụng cho 3.1.8 và toàn bộ 16 mã trong bảng phạm vi. Owner chấp nhận rủi ro đã mô tả với các biện pháp bù trừ, hạn và lịch tái xét hiện hành.
+
 ## CIS 3.1.8 — certifi
 
-**Phạm vi và trạng thái.** Ứng dụng trong `nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17`, duy nhất phiên bản `certifi==2026.10.18` trong `requirements.lock`. Ngoại lệ được ghi nhận ngày 2026-12-06 và chờ Repo Admin cùng người phụ trách bảo mật xem xét. Hết hiệu lực lúc 00:00 UTC ngày 2026-12-18. Đầu mối theo dõi là nhóm CODEOWNERS, Repo Admin phê duyệt đề xuất. Rà soát trong mỗi lần quét dependency hằng tuần và bắt buộc tại thời điểm đủ 60 ngày.
+**Phạm vi và trạng thái.** Ứng dụng trong `nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17`, duy nhất phiên bản `certifi==2026.10.18` trong `requirements.lock`. Ngoại lệ được ghi nhận ngày 2026-12-06 và được Owner phê duyệt ngày 2026-12-07. Hết hiệu lực lúc 00:00 UTC ngày 2026-12-18. Đầu mối theo dõi là nhóm CODEOWNERS, Owner chịu trách nhiệm về quyết định chấp nhận rủi ro. Rà soát trong mỗi lần quét dependency hằng tuần và bắt buộc tại thời điểm đủ 60 ngày.
 
 **Căn cứ.** PyPI ghi file cuối của bản vá được công bố lúc `2026-10-18T16:21:07.655710Z`. Ngày kiểm tra 2026-12-06, bản này đã khoảng 49 ngày tuổi và API PyPI cho phiên bản trả `vulnerabilities: []`. Tất cả 22 bản ổn định, không bị yanked, đủ tuổi và tương thích với ràng buộc `certifi>=2023.5.7` của Requests đều có GHSA-6q48-6c7w-9gw2 / PYSEC-2026-4320. Khoảng ảnh hưởng theo GitHub là `>= 2019.03.09, < 2026.10.18`. Các bản phát hành sau bản vá còn mới hơn. [PyPI certifi 2026.10.18](https://pypi.org/pypi/certifi/2026.10.18/json) · [PyPI certifi](https://pypi.org/pypi/certifi/json) · [GitHub Advisory](https://github.com/advisories/GHSA-6q48-6c7w-9gw2)
 
 **Rủi ro và biện pháp bù trừ.** Rút ngắn thời gian quan sát rủi ro cung ứng của phiên bản mới để giữ bản đã khắc phục lỗi. Khoá SHA-256 trong `requirements.lock`, xác minh chứng thực xuất bản PyPI theo repository đã duyệt, theo dõi tài khoản bảo trì và tiếp tục chạy quét advisory. Kiểm tra tuổi phát hành in rõ `EXCEPTION`, từ chối dùng ngoại lệ cho phiên bản khác và từ chối ngoại lệ nếu PyPI báo advisory.
 
-**Kế hoạch đóng.** Sau `2026-12-17T16:21:07.655710Z`, chạy lại kiểm tra tuổi và advisory, xác nhận phiên bản vẫn sạch, xóa mục trong `age_exceptions` và lưu bằng chứng PR trong ma trận. Repo Admin và đầu mối bảo mật ghi quyết định duyệt, ngày và liên kết bằng chứng ở mục này. Mọi gia hạn cần được xem xét lại theo phần Exceptions ở trang in 8 của benchmark.
+**Kế hoạch đóng.** Sau `2026-12-17T16:21:07.655710Z`, chạy lại kiểm tra tuổi và advisory, xác nhận phiên bản vẫn sạch, xóa mục trong `age_exceptions` và lưu bằng chứng PR trong ma trận. Quyết định phê duyệt của Owner được ghi ở đầu hồ sơ. Mọi gia hạn cần được xem xét lại theo phần Exceptions ở trang in 8 của benchmark.
 
 ## Căn cứ phạm vi cho 16 khuyến nghị
 
-Phạm vi đánh giá là repository public của nhóm, GitHub-hosted Actions và deployment mô phỏng trên runner. Các dòng dưới đây giải thích trạng thái **Ngoài phạm vi / Cần Enterprise** trong ma trận. Mỗi mã có một hồ sơ đề nghị miễn trừ ngày 2026-12-07. Các quyết định đều đang chờ Org Owner hoặc nhóm trưởng và đầu mối bảo mật cùng xem xét theo phần Exceptions của CIS. Ngày duyệt, người duyệt, quyết định chấp nhận rủi ro và liên kết biên bản được ghi khi phê duyệt. Nếu phạm vi, gói GitHub hoặc môi trường thay đổi, mở lại hồ sơ ngay.
+Phạm vi đánh giá là repository public của nhóm, GitHub-hosted Actions và deployment mô phỏng trên runner. Các dòng dưới đây giải thích trạng thái **Đã phê duyệt ngoại lệ (CIS Exception)** trong ma trận. Mỗi mã có một hồ sơ đề nghị miễn trừ ngày 2026-12-07. Owner đã phê duyệt cả 16 hồ sơ ngày 2026-12-07 với phạm vi và biện pháp bù trừ ghi dưới đây. Nếu phạm vi, gói GitHub hoặc môi trường thay đổi, mở lại hồ sơ ngay.
 
 | CIS | Căn cứ kỹ thuật và bằng chứng trong lab | Điều kiện để đánh giá lại |
 | --- | --- | --- |
@@ -37,7 +39,7 @@ Các nguồn dùng để xác định khả năng cấu hình gồm [xác minh d
 
 ## Đánh giá rủi ro và lịch tái xét từng hồ sơ
 
-Người phụ trách trong bảng chuẩn bị đánh giá và lưu biên bản. Nhóm trưởng và đầu mối bảo mật ghi riêng quyết định cho từng mã. Ngày tái xét tính theo giờ Việt Nam.
+Người phụ trách trong bảng chuẩn bị đánh giá và lưu biên bản. Owner đã ghi nhận chấp nhận rủi ro cho từng mã theo quyết định chung ở đầu hồ sơ. Ngày tái xét tính theo giờ Việt Nam.
 
 | CIS | Rủi ro còn lại | Biện pháp bù trừ hiện có | Phụ trách | Chu kỳ hoặc điều kiện kích hoạt | Rà soát trước |
 | --- | --- | --- | --- | --- | --- |
