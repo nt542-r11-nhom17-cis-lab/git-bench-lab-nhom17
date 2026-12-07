@@ -189,11 +189,11 @@
     "workflowName": "CIS 3.2.2 - Dependency Vulnerability Scan"
   },
   {
-    "conclusion": "",
+    "conclusion": "success",
     "databaseId": 47734836762,
     "event": "pull_request",
     "headSha": "f65af0e7185c7862df72e5bfc993e84618cccba4",
-    "status": "in_progress",
+    "status": "completed",
     "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734836762",
     "workflowName": "CIS - Runner Check"
   },

@@ -96,7 +96,7 @@ Phạm vi đếm là YAML trong repo. Các job ma trận dùng cùng bước gua
 
 Cả 13 context trong ruleset đề xuất đã xanh trên PR #8 tại commit kỹ thuật. Ruleset hiện hữu yêu cầu 9 context, nên Owner vẫn cần áp dụng phần cấu hình bổ sung và kiểm tra lại kết quả ở head hiện tại. [Checks PR #8](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8/checks)
 
-Snapshot commit `f65af0e7185c7862df72e5bfc993e84618cccba4`: 23 lượt, 22 thành công, 0 lỗi, 1 trạng thái khác. Kết quả từng lần chạy và SHA được lưu trong [snapshot Actions](evidence/work-runner-coverage-runs.json). Các job cần main, release tag, review môi trường hoặc điều kiện event cụ thể được đánh giá theo workflow YAML.
+Snapshot commit `f65af0e7185c7862df72e5bfc993e84618cccba4`: 23 lượt, 23 thành công, 0 lỗi, 0 trạng thái khác. Kết quả từng lần chạy và SHA được lưu trong [snapshot Actions](evidence/work-runner-coverage-runs.json). Các job cần main, release tag, review môi trường hoặc điều kiện event cụ thể được đánh giá theo workflow YAML.
 
 Kết quả ma trận vẫn là **64 đạt đã xác minh, 17 ngoại lệ đã phê duyệt, 39 còn cần bằng chứng hoặc thao tác**. [Ma trận đủ 120 mã](cis-controls.csv) · [Hướng dẫn Owner cho 15 nhóm HTTP 403](OWNER_QUICK_RUN.vi.md)
 
