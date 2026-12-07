@@ -66,13 +66,13 @@ Người có quyền Repo Admin hoặc Org Owner chạy lệnh sau từ thư m�
 
 ## Actions chạy thủ công trên work
 
-Đã gửi 11 dispatch trên SHA `7ed33ec`. Protected Artifact bỏ qua các job theo điều kiện event/ref của YAML. Các lần chạy thủ công dưới đây là bằng chứng trong phạm vi work. [Snapshot JSON](evidence/owner-dispatch-work.json)
+Đã xác minh kết quả cuối của 11 lượt dispatch (10 thành công, 1 bỏ qua, 0 lỗi) trên SHA `7ed33ec`. Protected Artifact bỏ qua các job theo điều kiện event/ref của YAML. Các lần chạy thủ công dưới đây là bằng chứng trong phạm vi work. [Snapshot JSON](evidence/owner-dispatch-work.json)
 
 | Workflow | Trạng thái quan sát | Run |
 | --- | --- | --- |
 | CIS - Pipeline Input Output | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484315) |
 | CIS - Pipeline Security Scan | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484653) |
-| CIS - Runner Check | in_progress | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733483773) |
+| CIS - Runner Check | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733483773) |
 | CIS - Runner Resource Monitor | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484202) |
 | CIS 3.2.1 - Dependency Usage Policy | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484245) |
 | CIS 3.2.2 - Dependency Vulnerability Scan | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484662) |
@@ -81,3 +81,9 @@ Người có quyền Repo Admin hoặc Org Owner chạy lệnh sau từ thư m�
 | CIS 4.1.2 and 4.1.3 - Protected Artifact | skipped | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484492) |
 | Dedicated Application Build Pipeline | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484748) |
 | Repository inventory | success | [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733484336) |
+
+Job kiểm tra mạng hoàn tất và bước kiểm kết nối cho phép/bị chặn đạt. API trả trạng thái từng bước; tải tệp log thô gặp 403 tại dịch vụ lưu log. CIS 2.2.4 vẫn cần bằng chứng cho mọi build worker theo phạm vi. [Job Check network](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47733483773/job/146348176129)
+
+Protected Artifact bỏ qua đúng điều kiện: fixture chỉ chạy với `pull_request`, hai job dùng mã hóa/giải mã thật chỉ chạy khi dispatch trên `main`. Manual Application Build thành công ở các job build và so sánh; OIDC trên work yêu cầu push, ký và gửi dependency graph cần `main`, deploy lab yêu cầu PR, còn publish yêu cầu dispatch `main` kèm tag. Vì vậy đợt dispatch không bổ sung release có chữ ký (2.4.1), SBOM ký từ supplier (3.1.6) hay giải mã với môi trường thật (4.1.3). Kết quả giữ nguyên 64 đạt, 17 ngoại lệ phê duyệt và 39 mục cần bằng chứng hoặc thao tác bổ sung.
+
+Endpoint danh sách team của org trả HTTP 403 với token tích hợp. Hướng dẫn Owner chọn slug có quyền Write, đăng nhập Codespaces và thao tác UI cho đủ 15 nhóm ở [OWNER_QUICK_RUN.vi.md](OWNER_QUICK_RUN.vi.md).
