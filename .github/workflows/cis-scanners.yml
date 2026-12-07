@@ -18,10 +18,14 @@ jobs:
     name: Gitleaks Secret Scanner
     runs-on: ubuntu-24.04
     steps:
-      - name: Monitor runner network (audit)
+      - name: Restrict outbound network
         uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
           disable-telemetry: true
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -55,10 +59,14 @@ jobs:
     name: Actionlint CI Scanner
     runs-on: ubuntu-24.04
     steps:
-      - name: Monitor runner network (audit)
+      - name: Restrict outbound network
         uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
           disable-telemetry: true
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -78,10 +86,16 @@ jobs:
     name: Trivy Security Scanner
     runs-on: ubuntu-24.04
     steps:
-      - name: Monitor runner network (audit)
+      - name: Restrict outbound network
         uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
+            ghcr.io:443
+            mirror.gcr.io:443
           disable-telemetry: true
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

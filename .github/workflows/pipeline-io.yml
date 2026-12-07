@@ -27,10 +27,14 @@ jobs:
       OUTPUT_FILE: output/message.txt
 
     steps:
-      - name: Monitor runner network (audit)
+      - name: Restrict outbound network
         uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
           disable-telemetry: true
       - name: Generate and validate output
         shell: bash

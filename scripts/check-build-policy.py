@@ -8,6 +8,7 @@ import yaml
 
 deps = import_module("dependency-inventory")
 RUNNER_GUARD = "step-security/harden-runner@"
+HTTPS_ENDPOINT = re.compile(r"(?:[a-z0-9-]+\.)+[a-z0-9-]+:443")
 
 
 def actions(value):
@@ -34,7 +35,7 @@ def check_policy():
     configuration = deps.read_json("docs/github-actions-allowlist.json")
     allowed = set(configuration["patterns_allowed"])
     sources = sorted(Path(".github/workflows").glob("*.yml"))
-    coverage = {"audit": 0, "block": 0}
+    guarded_jobs = 0
     for path in sources:
         workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
         for job_id, job in workflow["jobs"].items():
@@ -42,17 +43,21 @@ def check_policy():
             first = steps[0] if steps else {}
             guard = first.get("uses", "")
             config = first.get("with", {})
-            policy = config.get("egress-policy")
             if (
                 not guard.startswith(RUNNER_GUARD)
                 or guard not in allowed
-                or policy not in coverage
+                or config.get("egress-policy") != "block"
                 or config.get("disable-telemetry") is not True
                 or "if" in first
                 or first.get("continue-on-error", False)
             ):
-                raise ValueError(f"{path}:{job_id}: missing required first-step runner guard")
-            coverage[policy] += 1
+                raise ValueError(f"{path}:{job_id}: missing required first-step egress block")
+            endpoints = config.get("allowed-endpoints", "").split()
+            if len(endpoints) != len(set(endpoints)) or any(
+                HTTPS_ENDPOINT.fullmatch(endpoint) is None for endpoint in endpoints
+            ):
+                raise ValueError(f"{path}:{job_id}: expected distinct HTTPS host:port entries")
+            guarded_jobs += 1
         for ref in actions(workflow):
             if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref):
                 raise ValueError(f"{path}: unpinned GitHub Action {ref}")
@@ -63,7 +68,7 @@ def check_policy():
     if not image_refs or any(not re.fullmatch(r"[^@\s]+@sha256:[0-9a-f]{64}", image) for image in image_refs):
         raise ValueError("The lab Dockerfile must use a digest-pinned base image")
     print(f"Validated pins for {len(tooling)} CI lockfiles, {len(sources)} workflows and the lab base image")
-    print(f"Runner network policy: {coverage['block']} block, {coverage['audit']} audit")
+    print(f"Runner network policy: {guarded_jobs} jobs enforce egress block")
 
 
 if __name__ == "__main__":
