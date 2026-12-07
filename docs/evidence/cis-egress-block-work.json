@@ -1,0 +1,1371 @@
+{
+  "date_vietnam": "2026-12-07",
+  "technical_work_sha": "06fd49361dbe90941d04857e71f267467742787d",
+  "main_sha_observed": "a732daf3f3e3811d302b140800b1771af4aaedfd",
+  "pr": {
+    "base_sha": "a732daf3f3e3811d302b140800b1771af4aaedfd",
+    "head_sha": "06fd49361dbe90941d04857e71f267467742787d",
+    "html_url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8",
+    "mergeable_state": "blocked",
+    "merged": false,
+    "state": "open",
+    "headRefOid": "06fd49361dbe90941d04857e71f267467742787d",
+    "latest_review_states": [
+      "DISMISSED",
+      "DISMISSED"
+    ],
+    "mergeStateStatus": "BLOCKED",
+    "review_decision": "REVIEW_REQUIRED"
+  },
+  "merge_before_change": {
+    "head": "13c82d1e40e21474aa11de0ca9f1aabbd427e7fb",
+    "review_decision": "APPROVED",
+    "approvals_on_head": 2,
+    "merge_state": "BLOCKED",
+    "command": "gh pr merge 8 --squash --match-head-commit 13c82d1e40e21474aa11de0ca9f1aabbd427e7fb",
+    "result": "GitHub: the base branch policy prohibits the merge.",
+    "unresolved_review_threads": 0
+  },
+  "default_branch_ruleset": {
+    "id": 28615472,
+    "enforcement": "active",
+    "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules/28615472"
+  },
+  "policy_checks": {
+    "actionlint_version": "1.7.1",
+    "actionlint_errors": 0,
+    "workflows": 13,
+    "block_jobs": 29,
+    "audit_jobs": 0
+  },
+  "explicit_allowed_endpoints_by_job": {
+    "app-build.yml": {
+      "compile-and-package": [
+        "github.com:443"
+      ],
+      "verify-reproducibility": [],
+      "attest": [
+        "github.com:443",
+        "api.github.com:443",
+        "fulcio.sigstore.dev:443",
+        "rekor.sigstore.dev:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "timestamp.sigstore.dev:443",
+        "fulcio.github.com:443",
+        "rekor.github.com:443",
+        "tuf-repo.github.com:443",
+        "timestamp.github.com:443"
+      ],
+      "attest-work-proof": [
+        "github.com:443",
+        "api.github.com:443",
+        "fulcio.sigstore.dev:443",
+        "rekor.sigstore.dev:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "timestamp.sigstore.dev:443",
+        "fulcio.github.com:443",
+        "rekor.github.com:443",
+        "tuf-repo.github.com:443",
+        "timestamp.github.com:443"
+      ],
+      "deploy-lab": [
+        "github.com:443",
+        "api.github.com:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "tuf-repo.github.com:443"
+      ],
+      "dependency-submission": [
+        "github.com:443",
+        "api.github.com:443"
+      ],
+      "release": [
+        "github.com:443",
+        "api.github.com:443",
+        "uploads.github.com:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "tuf-repo.github.com:443"
+      ]
+    },
+    "artifact-encryption.yml": {
+      "encryption-test": [
+        "github.com:443",
+        "pypi.org:443",
+        "files.pythonhosted.org:443"
+      ],
+      "encrypt-artifact": [
+        "github.com:443",
+        "pypi.org:443",
+        "files.pythonhosted.org:443"
+      ],
+      "authorized-decryption": [
+        "github.com:443",
+        "pypi.org:443",
+        "files.pythonhosted.org:443"
+      ]
+    },
+    "cis-scanners.yml": {
+      "secret-scanner": [
+        "github.com:443",
+        "api.github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "ci-pipeline-scanner": [
+        "github.com:443",
+        "api.github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "trivy-comprehensive-scanner": [
+        "github.com:443",
+        "api.github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "ghcr.io:443",
+        "mirror.gcr.io:443"
+      ]
+    },
+    "dependency-policy.yml": {
+      "enforce-dependency-policy": [
+        "github.com:443"
+      ]
+    },
+    "dependency-vulnerability.yml": {
+      "python-audit": [
+        "github.com:443",
+        "pypi.org:443",
+        "files.pythonhosted.org:443",
+        "tuf-repo-cdn.sigstore.dev:443",
+        "rekor.sigstore.dev:443"
+      ],
+      "npm-audit": [
+        "github.com:443",
+        "api.github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "nodejs.org:443",
+        "registry.npmjs.org:443"
+      ],
+      "dependency-age": [
+        "github.com:443",
+        "pypi.org:443",
+        "registry.npmjs.org:443"
+      ]
+    },
+    "license-review.yml": {
+      "license-review": [
+        "github.com:443",
+        "pypi.org:443",
+        "files.pythonhosted.org:443",
+        "registry.npmjs.org:443"
+      ]
+    },
+    "ownership-monitor.yml": {
+      "check-ownership": [
+        "github.com:443",
+        "pypi.org:443",
+        "registry.npmjs.org:443"
+      ]
+    },
+    "pipeline-io.yml": {
+      "generate-and-validate": [
+        "github.com:443",
+        "api.github.com:443",
+        "release-assets.githubusercontent.com:443",
+        "raw.githubusercontent.com:443"
+      ]
+    },
+    "pipeline-security.yml": {
+      "scan-workflow-configuration": [
+        "github.com:443",
+        "api.github.com:443",
+        "pypi.org:443",
+        "files.pythonhosted.org:443"
+      ]
+    },
+    "repository-inventory.yml": {
+      "inventory": [
+        "github.com:443",
+        "api.github.com:443"
+      ]
+    },
+    "resource-monitor.yml": {
+      "monitor-resources": []
+    },
+    "runner-check.yml": {
+      "inspect-runner": [
+        "github.com:443"
+      ],
+      "verify-platform": [
+        "github.com:443"
+      ],
+      "check-network": [
+        "github.com:443"
+      ],
+      "scan-runner": [
+        "github.com:443",
+        "api.github.com:443",
+        "raw.githubusercontent.com:443",
+        "release-assets.githubusercontent.com:443",
+        "get.anchore.io:443",
+        "grype.anchore.io:443",
+        "toolbox-data.anchore.io:443"
+      ]
+    },
+    "source-review.yml": {
+      "code-review": [
+        "github.com:443",
+        "pypi.org:443",
+        "files.pythonhosted.org:443"
+      ],
+      "issue-link": []
+    }
+  },
+  "run_counts": {
+    "success": 23
+  },
+  "run_results": [
+    {
+      "conclusion": "success",
+      "databaseId": 47746259975,
+      "event": "workflow_dispatch",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746259975",
+      "workflowName": "CIS - Runner Check"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258802,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258802",
+      "workflowName": "CIS 4.1.2 and 4.1.3 - Protected Artifact"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258769,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258769",
+      "workflowName": "CIS 3.2.4 - Ownership Monitor"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258810,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258810",
+      "workflowName": "CIS 3.2.1 - Dependency Usage Policy"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258763,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258763",
+      "workflowName": "Repository inventory"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258737,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258737",
+      "workflowName": "Source review"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258920,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258920",
+      "workflowName": "CIS - Pipeline Security Scan"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258909,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258909",
+      "workflowName": "CIS 3.2.3 - License Review"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258859,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258859",
+      "workflowName": "CIS 3.2.2 - Dependency Vulnerability Scan"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258777,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777",
+      "workflowName": "Dedicated Application Build Pipeline"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746258806,
+      "event": "pull_request",
+      "headSha": "2a48068015454d7be835f1dcc056a6ad73737cb4",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258806",
+      "workflowName": "CIS - Runner Check"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47746664132,
+      "event": "pull_request",
+      "headSha": "06fd49361dbe90941d04857e71f267467742787d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746664132",
+      "workflowName": "CIS 1.5 & 2.1 Security Pipeline"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745535397,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535397",
+      "workflowName": "Repository inventory"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745535014,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535014",
+      "workflowName": "CIS 3.2.3 - License Review"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745535057,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535057",
+      "workflowName": "CIS 3.2.4 - Ownership Monitor"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745535129,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535129",
+      "workflowName": "CIS - Pipeline Security Scan"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745534905,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745534905",
+      "workflowName": "CIS 3.2.1 - Dependency Usage Policy"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745535036,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535036",
+      "workflowName": "CIS 4.1.2 and 4.1.3 - Protected Artifact"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745535263,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535263",
+      "workflowName": "CIS 3.2.2 - Dependency Vulnerability Scan"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745535225,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535225",
+      "workflowName": "Dedicated Application Build Pipeline"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745535127,
+      "event": "workflow_dispatch",
+      "headSha": "b55f92b07efc5f73950fc5f1eab9764954651e2d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535127",
+      "workflowName": "CIS - Runner Resource Monitor"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745393369,
+      "event": "push",
+      "headSha": "42b3f32e56bae6be775df458d68732e81be1286d",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369",
+      "workflowName": "Dedicated Application Build Pipeline"
+    },
+    {
+      "conclusion": "success",
+      "databaseId": 47745902220,
+      "event": "workflow_dispatch",
+      "headSha": "e95970b4e646e756677686b9ddf2760fcf5feb69",
+      "status": "completed",
+      "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745902220",
+      "workflowName": "CIS - Pipeline Input Output"
+    }
+  ],
+  "run_selection": "Selected PR, dispatch and OIDC runs across technical commits. Each cited workflow definition and the code it runs matches the final technical commit.",
+  "selected_jobs": {
+    "oidc": [
+      {
+        "conclusion": "success",
+        "name": "Verify OIDC signatures on work without releasing artifacts",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build the three release-shaped outputs",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Sign output digests",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Sign the SBOM predicate for the archive",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify signatures and reject tampered bytes and the wrong ref",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Retain signed proof inputs",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369/job/146385902796"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Build application package (${{ matrix.replica }})",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369/job/146385904760"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Verify reproducible build and SBOM",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369/job/146385905026"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Submit verified application dependency graph",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369/job/146385905031"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Sign and verify build outputs and SBOM",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369/job/146385905139"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Verify and deploy to isolated lab",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369/job/146385905438"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Verify and publish attested release assets",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369/job/146385905853"
+      }
+    ],
+    "network": [
+      {
+        "conclusion": "success",
+        "name": "Inspect runner",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Show runner information",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746259975/job/146388648325"
+      },
+      {
+        "conclusion": "success",
+        "name": "Verify platform",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify required operating system",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746259975/job/146388722415"
+      },
+      {
+        "conclusion": "success",
+        "name": "Check network",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Assert allowed GitHub and blocked public egress",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746259975/job/146388805467"
+      },
+      {
+        "conclusion": "success",
+        "name": "Scan runner packages",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Collect installed Ubuntu package inventory",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Scan Ubuntu packages for vulnerabilities",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746259975/job/146388891589"
+      }
+    ],
+    "encryption": [
+      {
+        "conclusion": "success",
+        "name": "Verify artifact encryption in isolation",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify round trip, wrong recipient and tamper detection",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Encrypt with an ephemeral recipient",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Upload encrypted fixture only",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Download encrypted fixture by artifact ID",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Allow artifact storage metadata to propagate",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Retry the same artifact ID",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Check artifact file set and authenticate downloaded content",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535036/job/146386353503"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Encrypt artifact with public key",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535036/job/146386354609"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "CIS 4.1.3 - Authorized decryption",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535036/job/146386355109"
+      }
+    ],
+    "build": [
+      {
+        "conclusion": "success",
+        "name": "Build application package (b)",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout Source Code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build application archive and SBOM with resource monitoring",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Retain resource evidence per build worker",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Save build outputs for comparison",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout Source Code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777/job/146388638482"
+      },
+      {
+        "conclusion": "success",
+        "name": "Build application package (a)",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout Source Code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Build application archive and SBOM with resource monitoring",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Retain resource evidence per build worker",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Save build outputs for comparison",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout Source Code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777/job/146388638834"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Verify OIDC signatures on work without releasing artifacts",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777/job/146388640370"
+      },
+      {
+        "conclusion": "success",
+        "name": "Verify reproducible build and SBOM",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Download both independent builds",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Compare build outputs byte for byte",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Publish verified build outputs",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777/job/146388754033"
+      },
+      {
+        "conclusion": "success",
+        "name": "Verify and deploy to isolated lab",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout exact source commit",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Download verified build outputs",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify manifest and compare two deployments",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Record audited deployment configuration changes",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Retain deployment change evidence",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout exact source commit",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777/job/146388843931"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Submit verified application dependency graph",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777/job/146388845280"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Sign and verify build outputs and SBOM",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777/job/146388845447"
+      },
+      {
+        "conclusion": "skipped",
+        "name": "Verify and publish attested release assets",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777/job/146388941375"
+      }
+    ],
+    "sbom": [
+      {
+        "conclusion": "success",
+        "name": "Generate SBOM and verify signatures",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Generate and validate output",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Collect runner package inventory",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Generate runner package SBOM",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Check SBOM contents",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Generate artifact origin metadata",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Validate artifact origin metadata",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Sign artifact SBOM and origin metadata",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Verify signatures and reject modified copies",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Store signed artifact SBOM and origin",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745902220/job/146387798066"
+      }
+    ],
+    "scanners": [
+      {
+        "conclusion": "success",
+        "name": "Actionlint CI Scanner",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run Actionlint CI Scanner (CIS 1.5.2)",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746664132/job/146389920116"
+      },
+      {
+        "conclusion": "success",
+        "name": "Trivy Security Scanner",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run Trivy Vulnerability, IaC & License Scanner (CIS 1.5.3 - 1.5.6)",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Run Trivy Vulnerability, IaC & License Scanner (CIS 1.5.3 - 1.5.6)",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746664132/job/146389920389"
+      },
+      {
+        "conclusion": "success",
+        "name": "Gitleaks Secret Scanner",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Run Gitleaks (CIS 1.5.1)",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Save redacted Gitleaks evidence",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout code",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746664132/job/146389920417"
+      }
+    ],
+    "zizmor": [
+      {
+        "conclusion": "success",
+        "name": "Scan workflow configuration",
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Set up job",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Pre Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Checkout workflow files",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Scan workflow security configuration",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Scan workflow security configuration",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Checkout workflow files",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Post Restrict outbound network",
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Complete job",
+            "status": "completed"
+          }
+        ],
+        "url": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258920/job/146388638994"
+      }
+    ]
+  },
+  "first_attempt": {
+    "sha": "42b3f32e56bae6be775df458d68732e81be1286d",
+    "failed_workflow": "CIS - Pipeline Security Scan",
+    "pull_request_run": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745400324",
+    "manual_run": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745399702",
+    "finding": "Pinned zizmor action downloads hash-locked wheels with pip. Add pypi.org and files.pythonhosted.org to the job allowlist."
+  },
+  "additional_retests": {
+    "pipeline_io": "Pinned anchore/sbom-action fetches the Syft installer from raw.githubusercontent.com; this host was added only to its job.",
+    "runner_probe": "Earlier network probe failed without a specific error annotation; current probe retries the allowed host and reports the positive and negative failure paths separately."
+  },
+  "log_access": {
+    "github_raw_job_log": "HTTP 403 from log storage",
+    "stepsecurity_dashboard": "HTTP 403 CONNECT",
+    "basis_for_allowlist": "Repository code, pinned action source, Harden Runner/GitHub service documentation, and actual block-mode workflow tests"
+  },
+  "main_only_jobs_not_executed": [
+    "app-build.yml:attest",
+    "app-build.yml:dependency-submission",
+    "app-build.yml:release",
+    "artifact-encryption.yml:encrypt-artifact",
+    "artifact-encryption.yml:authorized-decryption"
+  ]
+}

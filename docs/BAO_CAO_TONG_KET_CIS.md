@@ -2,6 +2,23 @@
 
 Nhóm 17 · Repository **nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17** · Nhánh **work** · **2026-12-07 (giờ Việt Nam)**. [PR #8](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8)
 
+## Trạng thái mới nhất sau khi bật chặn egress
+
+**120 mục có hồ sơ. 64 đạt đã xác minh, 17 ngoại lệ đã phê duyệt, 39 còn cần bằng chứng hoặc thao tác.** Bảng trong phần tổng hợp vẫn đúng cho cả 5 phần.
+
+- **CIS 2.2.4.** Trên work, 06fd493 áp dụng `egress-policy: block` ở bước Harden Runner đầu tiên cho cả 29/29 job trong 13 YAML. Gate từ chối job không có block và allowlist sai định dạng. Kiểm thử local đổi build job về audit đã bị từ chối như dự kiến. Mỗi job chỉ khai báo các endpoint HTTPS phục vụ chức năng; nhóm GitHub Actions/Artifact do chính Harden Runner cho phép theo thiết lập của action. Actionlint 1.7.1 không báo lỗi. Snapshot PR tại commit kỹ thuật và các lượt dispatch/push dùng cùng policy cho job tương ứng có **23/23 success**, 0 failure, 0 kết quả khác. [Run kiểm tra mạng](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746259975) · [Kết quả và allowlist từng job](evidence/cis-egress-block-work.json)
+- **Nguồn allowlist.** Dịch vụ lưu log thô của GitHub và trang StepSecurity trả 403 từ môi trường kiểm tra. Endpoint được đối chiếu theo mã repo và action đã pin, sau đó chạy block thật. Vòng đầu zizmor fail tại bước scanner. Action đã pin tải wheel khóa hash từ PyPI; bổ sung `pypi.org` và `files.pythonhosted.org` rồi chạy lại, giữ nguyên online audit. [Lượt lỗi](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745400324) · [Lượt kiểm tra lại](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535129) · [Mã action](https://github.com/zizmorcore/zizmor-action/blob/85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e/action.sh). Syft cần thêm `raw.githubusercontent.com` để lấy installer đã pin. Probe mạng báo lỗi riêng cho phép thử allow/deny và thử lại kết nối đến host được phép. Runner Check và nhóm scanner bắt buộc xếp hàng theo commit để lượt cũ bị kẹt không chặn lượt mới. [Mã Syft downloader](https://github.com/anchore/sbom-action/blob/66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c/src/github/SyftGithubAction.ts)
+- **Phạm vi đã chạy.** Build tái lập/triển khai lab, SBOM worker, vòng mã hóa ciphertext bằng khóa tạm, quét dependency và OIDC work proof dùng egress block. OIDC được kiểm trên 42b3f32, lần chỉnh sau không đổi job OIDC. Chưa kiểm chứng 5 job chỉ chạy trên main: ký main, gửi dependency graph, publish release, mã hóa bằng khóa thật và giải mã bằng khóa được bảo vệ. CodeQL mặc định do GitHub quản lý nằm ngoài 29 job YAML. Vì vậy 2.2.4 đã khép kín phần cấu hình trong repo và còn bước xác minh các worker thực tế này. [Build PR](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746258777) · [Mã hóa](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745535036) · [OIDC](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745393369) · [SBOM](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47745902220)
+- **PR #8.** GitHub xác nhận 2 approvals ở commit `13c82d1`. Thử squash với đúng head và GitHub trả `the base branch policy prohibits the merge`. API báo BLOCKED dù review APPROVED, 9 check bắt buộc đã qua và không thấy thread còn mở; API chưa chỉ rõ điều kiện còn thiếu, và endpoint rule suites trả 403. Khi push workflow, GitHub đã chuyển cả hai lượt cũ sang DISMISSED và reviewDecision sang REVIEW_REQUIRED. Main quan sát vẫn ở `a732daf`, chưa có lượt main của thay đổi mới. [PR #8](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8) · [Ruleset](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules/28615472)
+- **Audit/apply.** Lượt mới vẫn thấy ruleset active, hai approvals, chữ ký, 9 context và môi trường trusted-decryption giới hạn main. `--apply` chưa hoàn tất 16 nhóm: 15 vướng HTTP 403 và một nhóm cần slug `CIS_MERGE_TEAM`. [Audit](evidence/github-setup-egress-audit.log) · [Apply](evidence/github-setup-egress-apply.log)
+
+### Việc Owner và reviewer cần thực hiện
+
+1. Hai reviewer đủ điều kiện phê duyệt PR #8 ở commit cuối. Nếu hộp merge còn hiện blocked sau khi checks xanh, mở phần giải thích điều kiện bị chặn của GitHub và xử lý điều kiện đó. Dùng **Squash and merge** theo ruleset hiện có. [PR #8](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/pull/8)
+2. Đăng nhập bằng quyền Owner/Admin và xử lý các nhóm bị 403 theo [OWNER_QUICK_RUN.vi.md](OWNER_QUICK_RUN.vi.md). Chọn team Write phụ trách merge nếu áp chính sách theo team. Bật môi trường và cấu hình khóa bằng quy trình đã duyệt.
+3. Sau merge chạy **Dedicated Application Build Pipeline** trên main để xác minh ký và dependency graph. Chạy **Protected Artifact** trên main khi cặp khóa và reviewer môi trường đã sẵn sàng. Release cần một tag `vMAJOR.MINOR.PATCH` nhóm chọn, trỏ chính xác commit main đã duyệt, cùng môi trường `release-publishing` đã qua kiểm tra. [Actions](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions)
+4. Lưu Run URL của 5 job chỉ chạy trên main và bằng chứng mạng của job GitHub quản lý. Cập nhật các mục ngoài repo, gồm HMAC ở receiver và provenance/SBOM ký từ supplier, theo từng mã trong ma trận.
+
 **64/120 mục thuộc phần có thể hoàn thành và kiểm chứng trong phạm vi cá nhân/repo.** Đã rà soát đủ 40 mã đang cần thao tác nhóm ở checkpoint ea985ba. Báo cáo này ghi chính xác phần đã có thể bổ sung trên nhánh work và giao chủ trì cho các bước còn lại.
 
 | Nhóm | Số mục | Phạm vi |
@@ -88,7 +105,7 @@ Protected Artifact bỏ qua đúng điều kiện: fixture chỉ chạy với `p
 
 Endpoint danh sách team của org trả HTTP 403 với token tích hợp. Hướng dẫn Owner chọn slug có quyền Write, đăng nhập Codespaces và thao tác UI cho đủ 15 nhóm ở [OWNER_QUICK_RUN.vi.md](OWNER_QUICK_RUN.vi.md).
 
-## Lượt rà soát kỹ thuật sau 7684687
+## Mốc trước khi bật chặn toàn bộ (f65af0e)
 
 Actionlint 1.7.1 không báo lỗi. `python3 scripts/check-build-policy.py` xác minh 4 lock CI, 13 workflow, Docker digest và Harden Runner là bước đầu của 29 job khai báo (7 block, 22 audit). Thử đổi action bảo vệ của job build trong bản sao local bị gate từ chối. Scanner, quyền job, bảo vệ main và khóa thật vẫn theo cấu hình hiện hành. Fixture mã hóa dispatch trên work đã thành công với khóa tạm và artifact ciphertext ID 16023625836. OIDC work proof cũng thành công, artifact ID 16022334259. Deployment audit của PR lưu artifact ID 16021984692. [Mã hóa](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734838317) · [OIDC](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734830696) · [Deploy lab](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47734836711)
 
@@ -106,6 +123,6 @@ Kết quả ma trận vẫn là **64 đạt đã xác minh, 17 ngoại lệ đã
 | Repo Admin/Org Owner áp chính sách hoặc bổ sung bằng chứng quyền, audit, membership và ứng dụng | 1.1.9, 1.1.15, 1.1.19, 1.2.2, 1.2.3, 1.2.4, 1.2.6, 1.2.7, 1.3.1, 1.3.2, 1.3.3, 1.3.4, 1.3.5, 1.3.8, 1.3.9, 1.3.13, 1.4.1, 1.4.2, 1.4.3, 2.1.5, 2.1.11, 2.3.5, 3.1.1, 3.2.1, 4.2.2 |
 | Merge theo ruleset rồi kiểm khóa và release thật trên main với reviewer môi trường | 2.1.7, 2.4.1, 4.1.3 |
 | Owner phối hợp hệ thống nhận webhook để kiểm TLS, HMAC và chống phát lại | 1.4.4, 2.1.10, 4.3.4 |
-| Maintainer CI và quản trị nền tảng chốt allowlist, ảnh runner và khóa runtime còn do nhà cung cấp quản lý | 2.1.2, 2.2.4, 2.4.2 |
+| Maintainer CI và quản trị nền tảng xác minh block trên main, worker do GitHub quản lý, ảnh runner và khóa runtime | 2.1.2, 2.2.4, 2.4.2 |
 | Nhà cung cấp cung cấp provenance và SBOM ký theo từng artifact | 3.1.2, 3.1.3, 3.1.6 |
 | Owner và nhóm triển khai xác minh quyền cấu hình triển khai thực tế | 5.1.4 |
