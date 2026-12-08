@@ -199,10 +199,17 @@ class SourceFixtures(unittest.TestCase):
             now = datetime.now(timezone.utc)
             old = (now - timedelta(days=91)).isoformat()
             fork = {"full_name": "fixture/fork", "private": False}
+            second = f"{owner}/finalrepo"
             fixtures = {
                 "repository.json": {"owner": {"login": owner}, "full_name": name, "visibility": "public", "forks_count": 2, "default_branch": "main"},
-                "forks.json": [[fork], [fork]],
-                "organization.json": [{"full_name": name, "visibility": "public", "archived": False, "pushed_at": old}],
+                "organization-forks.json": [
+                    {"repository": name, "pages": [[fork], [fork]]},
+                    {"repository": second, "pages": [[{"full_name": "fixture/other-fork", "private": False}]]},
+                ],
+                "organization.json": [
+                    {"full_name": name, "visibility": "public", "archived": False, "pushed_at": old, "forks_count": 2},
+                    {"full_name": second, "visibility": "public", "archived": True, "pushed_at": old, "forks_count": 1},
+                ],
                 "protected-branches.json": ["main", "protected"],
                 "open-pr-branches.json": ["review"],
             }
@@ -214,6 +221,11 @@ class SourceFixtures(unittest.TestCase):
             self.assertIn("Fork inventory mismatch", warnings.getvalue())
             self.assertEqual(report["public_forks"], ["fixture/fork"])
             self.assertFalse(report["fork_count_matches_public_list"])
+            self.assertEqual(report["organization_public_forks"][second]["public_forks"], ["fixture/other-fork"])
+            self.assertTrue(report["organization_public_forks"][second]["fork_count_matches_public_list"])
+            (source / "organization-forks.json").write_text(json.dumps(fixtures["organization-forks.json"][:1]), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Fork snapshots must cover each repository"):
+                inventory.collect(source)
             self.assertEqual(report["inactive_public_repositories_for_review"], [name])
             self.assertEqual([row["name"] for row in report["branches"] if row["requires_owner_review"]], ["stale"])
 
