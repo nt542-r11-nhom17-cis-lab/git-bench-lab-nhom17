@@ -1,0 +1,69 @@
+Applying independent policy groups to nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17
+
+[Repository merge settings and permission for automatic merge]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Repository merge settings and permission for automatic merge
+
+[GitHub Actions least-privilege token]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): GitHub Actions least-privilege token
+
+[Require maintainer approval for external fork PR workflows]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Require maintainer approval for external fork PR workflows
+
+[Pinned GitHub Actions allowlist]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Pinned GitHub Actions allowlist
+
+[Dependabot alerts]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Dependabot alerts
+
+[Dependabot security updates]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Dependabot security updates
+
+[Secret scanning and push protection]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Secret scanning and push protection
+
+[Default CodeQL]
+gh: Resource not accessible by integration (HTTP 403)
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Default CodeQL
+
+[Protected default-branch ruleset]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Protected default-branch ruleset
+
+[Team-only branch updates]
+Set CIS_MERGE_TEAM to the approved org team slug.
+ACTION REQUIRED: Team-only branch updates
+
+[Organization member privileges and security defaults]
+gh: Resource not accessible by integration (HTTP 403)
+An active organization Owner must apply organization defaults.
+ACTION REQUIRED: Organization member privileges and security defaults
+
+[Protected decryption environment]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Protected decryption environment
+
+[Protected release environment]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Protected release environment
+
+[Decryption key scope]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Decryption key scope
+
+[Version tags, immutable releases and protected release opt-in]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Version tags, immutable releases and protected release opt-in
+
+[Repository webhook TLS]
+gh: Resource not accessible by integration (HTTP 403)
+API OR VALIDATION FAILED (1): Repository webhook TLS
+
+Incomplete groups: 16. Use --audit to collect observed settings.

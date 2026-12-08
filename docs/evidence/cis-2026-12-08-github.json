@@ -1,0 +1,44 @@
+{
+  "observation_date_vietnam": "2026-12-08",
+  "remote": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17.git",
+  "main": "a732daf3f3e3811d302b140800b1771af4aaedfd",
+  "work": "36cdfbf341128e30678b24b9a07e0003eb170282",
+  "repo_branch": "cis/final-evidence",
+  "technical_commit": "d6c241c94f7c478477d9cefa6ca0778dcfd2b19d",
+  "public_ruleset": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/rules/28615472",
+  "pull_requests": {
+    "6": {
+      "status": "draft",
+      "head": "d612798c16606475a27bb3bf810af35691c6a127",
+      "merge_ref": "8ae2258f545ced63bdee2030f5b31e5e35f53218",
+      "run": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47659548206",
+      "job": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47659548206/job/146113964148",
+      "zip_sha256_from_github": "d8a2033a4210ff3427c840e89284732938d5f2704e95c87142495a410a93f03a"
+    },
+    "8": {
+      "status": "open",
+      "currently_visible_approvals": 3,
+      "head": "36cdfbf341128e30678b24b9a07e0003eb170282",
+      "merge_ref": "dac9f043ba50463186e99911b84e9391877350b8",
+      "run": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746814471",
+      "job": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746814471/job/146390494182",
+      "zip_sha256_from_github": "c020ca635d1c8442c31726f683c18dc917c038f92bb36946209898abb4e51cb6"
+    }
+  },
+  "main_build": "https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46996652456/attempts/2",
+  "rest_unauthenticated_http_status": 403,
+  "rest_endpoints": [
+    "GET /repos/{owner}/{repo}",
+    "GET /repos/{owner}/{repo}/pulls/6",
+    "GET /repos/{owner}/{repo}/pulls/8",
+    "GET /repos/{owner}/{repo}/branches/main",
+    "GET /repos/{owner}/{repo}/branches/work",
+    "GET /repos/{owner}/{repo}/rules/branches/main",
+    "GET /repos/{owner}/{repo}/rulesets",
+    "GET /repos/{owner}/{repo}/actions/runs?branch=main",
+    "GET /repos/{owner}/{repo}/actions/runs?branch=work"
+  ],
+  "rest_limit": "GitHub REST rate limit for unauthenticated requests. setup.sh --audit --org exits at the initial repository lookup.",
+  "pr_zip_scope": "Displayed ZIP digests observed in GitHub UI. Local independent exact-byte validation is in cis-2026-12-08-local.json.",
+  "run_sha_scope": "head and merge_ref are the Git pull refs observed at audit. Workflow checkouts for pull_request default to the synthetic merge commit; public run UI links the PR."
+}

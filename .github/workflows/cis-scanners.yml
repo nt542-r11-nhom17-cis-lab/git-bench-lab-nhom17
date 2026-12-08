@@ -9,7 +9,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Required checks for this revision must run even if an older run is stuck.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -18,6 +19,15 @@ jobs:
     name: Gitleaks Secret Scanner
     runs-on: ubuntu-24.04
     steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
+          disable-telemetry: true
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -25,10 +35,16 @@ jobs:
           fetch-depth: 0
       - name: Run Gitleaks (CIS 1.5.1)
         run: |
-          wget -q https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz
-          tar -xzf gitleaks_8.18.4_linux_x64.tar.gz
+          set -euo pipefail
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --proto '=https' --fail --silent --show-error --location --retry 2 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz \
+            --output "$archive"
+          printf '%s  %s\n' ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d "$archive" \
+            | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
           mkdir -p reports
-          ./gitleaks detect --source . --redact --report-format json --report-path reports/gitleaks.json
+          "$RUNNER_TEMP/gitleaks" detect --source . --redact --report-format json --report-path reports/gitleaks.json
 
       - name: Save redacted Gitleaks evidence
         if: always()
@@ -44,18 +60,44 @@ jobs:
     name: Actionlint CI Scanner
     runs-on: ubuntu-24.04
     steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
+          disable-telemetry: true
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Run Actionlint CI Scanner (CIS 1.5.2)
-        uses: rhysd/actionlint@62dc61a45fc95efe8c800af7a557ab0b9165d63b # v1.7.1
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.1/actionlint_1.7.1_linux_amd64.tar.gz -o "$archive"
+          printf '%s  %s\n' f53c34493657dfea83b657e4b62cc68c25fbc383dff64c8d581613b037aacaa3 "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color=false
 
   trivy-comprehensive-scanner:
     timeout-minutes: 15
     name: Trivy Security Scanner
     runs-on: ubuntu-24.04
     steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
+            ghcr.io:443
+            mirror.gcr.io:443
+          disable-telemetry: true
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

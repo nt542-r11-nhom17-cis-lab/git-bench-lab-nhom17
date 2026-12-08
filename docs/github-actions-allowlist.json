@@ -1,0 +1,12 @@
+{
+  "github_owned_allowed": true,
+  "verified_allowed": false,
+  "patterns_allowed": [
+    "anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c",
+    "anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439",
+    "aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514",
+    "aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25",
+    "step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c",
+    "zizmorcore/zizmor-action@85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e"
+  ]
+}
