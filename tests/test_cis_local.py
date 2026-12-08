@@ -1,0 +1,216 @@
+"""Offline regression fixtures for repository-owned CIS checks."""
+
+from contextlib import chdir, redirect_stdout
+from datetime import datetime, timedelta, timezone
+import hashlib
+from importlib import import_module
+import io
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+import unittest
+from urllib.request import Request
+from zipfile import ZipFile
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+deps = import_module("dependency-inventory")
+artifacts = import_module("check-dependency-artifacts")
+deploy = import_module("deploy-lab")
+outputs = import_module("verify-build-outputs")
+tracker = import_module("verify-pr-task")
+inventory = import_module("repository-inventory")
+crypto = import_module("artifact-crypto")
+SHA = "1" * 40
+CONFIGS = ["database_config.py", "package.json", "package-lock.json", "requirements.txt", "requirements.lock"]
+FIXTURE_INPUTS = [*CONFIGS, deploy.MANIFEST, str(deps.POLICY)]
+
+
+class BuildFixtures(unittest.TestCase):
+    def setUp(self):
+        self.scratch = TemporaryDirectory()
+        self.addCleanup(self.scratch.cleanup)
+        self.root = Path(self.scratch.name)
+        for name in FIXTURE_INPUTS:
+            target = self.root / name
+            target.parent.mkdir(exist_ok=True)
+            shutil.copyfile(ROOT / name, target)
+        self.dist = self.root / "dist"
+        self.dist.mkdir()
+        (self.dist / "build.info").write_bytes(b"Build version 1.0.0\n")
+        self.archive = self.dist / "cis-lab.tar"
+        self.sbom = self.dist / "cis-lab.cdx.json"
+        with chdir(self.root):
+            deps.write_sbom(self.sbom, sorted(deps.inventory(deps.read_json(deps.POLICY))))
+        self.pack()
+
+    def pack(self, *, commit=SHA, tamper=None):
+        with tarfile.open(self.archive, "w", format=tarfile.PAX_FORMAT, pax_headers={"comment": commit}) as tar:
+            for name in [*CONFIGS, deploy.MANIFEST]:
+                raw = (self.root / name).read_bytes()
+                if name == tamper:
+                    raw = raw[:-1] + b" "
+                info = tarfile.TarInfo(f"cis-lab/{name}")
+                info.size = len(raw)
+                tar.addfile(info, io.BytesIO(raw))
+
+    def test_archive_and_sbom_match_and_distinguish_supplier_proof(self):
+        with chdir(self.root):
+            report = outputs.verify_outputs(self.dist, SHA)
+        self.assertEqual(report["components"], 6)
+        self.assertEqual(set(report["sha256"]), set(outputs.BUILD_FILES))
+        self.assertFalse(report["supplier_attestations_verified"])
+
+    def test_rejects_changed_sbom_edge_or_component(self):
+        original = self.sbom.read_bytes()
+        for field in ("dependencies", "components"):
+            with self.subTest(field=field), chdir(self.root):
+                modified = json.loads(original)
+                modified[field].pop()
+                self.sbom.write_text(json.dumps(modified), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "does not match|do not match"):
+                    outputs.verify_outputs(self.dist, SHA)
+
+    def test_rejects_changed_build_info(self):
+        (self.dist / "build.info").write_bytes(b"Build version 0.0.0\n")
+        with chdir(self.root), self.assertRaisesRegex(ValueError, "pinned application version"):
+            outputs.verify_outputs(self.dist, SHA)
+
+    def test_rejects_modified_file_and_wrong_archive_commit_before_install(self):
+        output = self.root / "out"
+        for arguments, error in [({"tamper": "package-lock.json"}, "content does not match"),
+                                 ({"commit": "2" * 40}, "source commit")]:
+            with self.subTest(error=error):
+                self.pack(**arguments)
+                with self.assertRaisesRegex(ValueError, error):
+                    deploy.verify_and_install(self.archive, self.root, output, SHA)
+                self.assertFalse(output.exists())
+
+    def test_rejects_manifest_schema_and_python_version_before_install(self):
+        manifest = self.root / deploy.MANIFEST
+        for field, value in [("schema", True), ("python", "0.0")]:
+            with self.subTest(field=field):
+                manifest.write_text(json.dumps(json.loads((ROOT / deploy.MANIFEST).read_bytes()) | {field: value}), encoding="utf-8")
+                self.pack()
+                output = self.root / "out"
+                with self.assertRaisesRegex(ValueError, "schema or Python version"):
+                    deploy.verify_and_install(self.archive, self.root, output, SHA)
+                self.assertFalse(output.exists())
+
+    def test_rejects_lab_config_credential_and_default_without_logging_value(self):
+        config = self.root / "database_config.py"
+        for code in ["DB_PASSWORD = 'fixture-only'", "DB_PASSWORD = os.getenv('DB_PASSWORD', 'fixture-only')",
+                     "DB_PASSWORD = os.environ.get('DB_PASSWORD') or 'fixture-only'",
+                     "settings = {'private_key': 'fixture-only'}"]:
+            with self.subTest(code=code):
+                config.write_text(code, encoding="utf-8")
+                self.pack()
+                output = self.root / "out"
+                with self.assertRaisesRegex(ValueError, "literal credential or fallback") as caught:
+                    deploy.verify_and_install(self.archive, self.root, output, SHA)
+                self.assertNotIn("fixture-only", str(caught.exception))
+                self.assertFalse(output.exists())
+
+    def test_rejects_unapproved_npm_host_or_different_tarball_path(self):
+        lock = self.root / "package-lock.json"
+        original = json.loads(lock.read_bytes())
+        for url in ("https://example.invalid/is-number/-/is-number-7.0.0.tgz",
+                    "https://registry.npmjs.org/is-number/-/is-number-6.0.0.tgz"):
+            with self.subTest(url=url), chdir(self.root):
+                original["packages"]["node_modules/is-number"]["resolved"] = url
+                lock.write_text(json.dumps(original), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "registry|URL"):
+                    list(deps.npm_packages())
+
+    def test_registry_redirect_rejects_unapproved_host_before_fetch(self):
+        request = Request("https://pypi.org/pypi/fixture/json")
+        redirect = deps.RegistryRedirect()
+        with self.assertRaisesRegex(ValueError, "approved HTTPS origin"):
+            redirect.redirect_request(request, None, 302, "Found", {}, "https://example.invalid/fixture")
+        allowed = redirect.redirect_request(request, None, 302, "Found", {}, "https://pypi.org/pypi/fixture/1.0/json")
+        self.assertEqual(allowed.full_url, "https://pypi.org/pypi/fixture/1.0/json")
+
+    def test_verifies_wheel_hash_even_when_metadata_matches(self):
+        policy = {"python": {"fixture": {"version": "1.0"}}, "allowed_licenses": ["MIT"]}
+        wheel = self.dist / "fixture-1.0-py3-none-any.whl"
+        with ZipFile(wheel, "w") as archive:
+            archive.writestr("fixture-1.0.dist-info/METADATA", "Name: fixture\nVersion: 1.0\nLicense-Expression: MIT\n")
+        digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+        (self.root / "requirements.lock").write_text(f"fixture==1.0 --hash=sha256:{digest}\n", encoding="utf-8")
+        with chdir(self.root):
+            artifacts.check_wheels(self.dist, policy, None)
+            with ZipFile(wheel, "a") as archive:
+                archive.writestr("fixture.py", "# changed fixture\n")
+            with self.assertRaisesRegex(ValueError, "SHA-256 does not match"):
+                artifacts.check_wheels(self.dist, policy, None)
+
+    def test_offline_signature_and_encryption_reject_wrong_inputs(self):
+        key = ec.generate_private_key(ec.SECP256R1())
+        payload = self.archive.read_bytes()
+        signature = key.sign(payload, ec.ECDSA(hashes.SHA256()))
+        key.public_key().verify(signature, payload, ec.ECDSA(hashes.SHA256()))
+        for validation_key, candidate in [(key.public_key(), payload + b"x"),
+                                          (ec.generate_private_key(ec.SECP256R1()).public_key(), payload)]:
+            with self.assertRaises(InvalidSignature):
+                validation_key.verify(signature, candidate, ec.ECDSA(hashes.SHA256()))
+        with redirect_stdout(io.StringIO()) as result:
+            crypto.test_encryption()
+        self.assertIn("Wrong recipient rejected", result.getvalue())
+        self.assertIn("Ciphertext modification rejected", result.getvalue())
+
+
+class SourceFixtures(unittest.TestCase):
+    def test_task_reference_accepts_issue_and_rejects_pull_request_or_missing_issue(self):
+        def issues(repository, number):
+            if number == 9:
+                raise subprocess.CalledProcessError(1, "gh")
+            issue = {"number": number, "html_url": f"https://github.com/{repository}/issues/{number}"}
+            if number == 8:
+                issue["pull_request"] = {}
+            return issue
+
+        expected = "https://github.com/owner/repo/issues/7"
+        self.assertEqual(tracker.verify_task("Closes #7", "owner/repo", issues), expected)
+        self.assertEqual(tracker.verify_task(f"Fixes {expected}", "other/repo", issues), expected)
+        for text in ("Closes #8", "Closes #9", "See issue #7", "Closes https://example.invalid/owner/repo/issues/7"):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "existing GitHub issue"):
+                tracker.verify_task(text, "owner/repo", issues)
+
+    def test_inventory_reconciles_forks_and_preserves_protected_or_pr_branches(self):
+        owner = "nt542-r11-nhom17-cis-lab"
+        name = f"{owner}/git-bench-lab-nhom17"
+        with TemporaryDirectory() as temp, chdir(ROOT):
+            source = Path(temp)
+            now = datetime.now(timezone.utc)
+            old = (now - timedelta(days=91)).isoformat()
+            fork = {"full_name": "fixture/fork", "private": False}
+            fixtures = {
+                "repository.json": {"owner": {"login": owner}, "full_name": name, "visibility": "public", "forks_count": 2, "default_branch": "main"},
+                "forks.json": [[fork], [fork]],
+                "organization.json": [{"full_name": name, "visibility": "public", "archived": False, "pushed_at": old}],
+                "protected-branches.json": ["main", "protected"],
+                "open-pr-branches.json": ["review"],
+            }
+            for file, value in fixtures.items():
+                (source / file).write_text(json.dumps(value), encoding="utf-8")
+            (source / "branches.tsv").write_text("".join(f"{branch}\t{old}\n" for branch in ("main", "protected", "review", "stale")), encoding="utf-8")
+            with redirect_stdout(io.StringIO()) as warnings:
+                report = inventory.collect(source)
+            self.assertIn("Fork inventory mismatch", warnings.getvalue())
+            self.assertEqual(report["public_forks"], ["fixture/fork"])
+            self.assertFalse(report["fork_count_matches_public_list"])
+            self.assertEqual(report["inactive_public_repositories_for_review"], [name])
+            self.assertEqual([row["name"] for row in report["branches"] if row["requires_owner_review"]], ["stale"])
+
+
+if __name__ == "__main__":
+    unittest.main()

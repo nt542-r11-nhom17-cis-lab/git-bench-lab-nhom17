@@ -41,7 +41,8 @@ for (const [path, entry] of Object.entries(lock.packages)) {
   const version = metadata.versions[entry.version];
   const published = Date.parse(metadata.time[entry.version]);
   if (!version || version.name !== name || version.version !== entry.version ||
-      version.dist.integrity !== entry.integrity || !Number.isFinite(published)) {
+      version.dist.tarball !== entry.resolved || version.dist.integrity !== entry.integrity ||
+      !Number.isFinite(published)) {
     throw new Error("npm metadata differs from the reviewed lock for " + release);
   }
   const verified = (version.dist.signatures ?? []).some(({ keyid, sig }) => {

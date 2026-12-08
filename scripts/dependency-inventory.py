@@ -8,7 +8,7 @@ import re
 from time import sleep
 from urllib.error import HTTPError
 from urllib.parse import quote, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xmlrpc.client import Fault, dumps, loads  # nosec B411
 
 POLICY = Path(".github/dependency-policy.json")
@@ -25,7 +25,7 @@ def normalize(name):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def python_pins(path, require_hashes=False):
+def python_requirements(path, require_hashes=False):
     pins = {}
     content = Path(path).read_text(encoding="utf-8").replace("\\\n", " ")
     for line in content.splitlines():
@@ -42,8 +42,12 @@ def python_pins(path, require_hashes=False):
         key = normalize(name)
         if key in pins:
             raise ValueError(f"{path}: duplicate package {key}")
-        pins[key] = version
+        pins[key] = (version, {item.removeprefix("--hash=sha256:") for item in hashes})
     return pins
+
+
+def python_pins(path, require_hashes=False):
+    return {name: version for name, (version, _) in python_requirements(path, require_hashes).items()}
 
 
 def npm_packages():
@@ -70,6 +74,9 @@ def npm_packages():
             raise ValueError(f"Missing SHA-512 integrity: {path}")
         if not path.startswith("node_modules/") or not NPM_VERSION.fullmatch(package["version"]):
             raise ValueError(f"Unsupported npm lockfile entry: {path}")
+        tarball = f"/{name}/-/{name.rsplit('/', 1)[-1]}-{package['version']}.tgz"
+        if resolved.path != tarball or resolved.params or resolved.query or resolved.fragment:
+            raise ValueError(f"npm tarball URL does not match the locked package and version: {path}")
         yield path, name, package["version"]
 
 
@@ -91,6 +98,14 @@ def inventory(policy):
             yield ecosystem, name, version
 
 
+class RegistryRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, stream, status, message, headers, url):
+        origin, destination = urlparse(request.full_url), urlparse(url)
+        if destination.scheme != "https" or destination.netloc != origin.netloc:
+            raise ValueError("Registry redirect leaves the approved HTTPS origin")
+        return super().redirect_request(request, stream, status, message, headers, url)
+
+
 def fetch(host, path, *, data=None, limit=None):
     if host not in {"pypi.org", "registry.npmjs.org"} or not path.startswith("/"):
         raise ValueError("An approved HTTPS registry and absolute path are required")
@@ -99,7 +114,7 @@ def fetch(host, path, *, data=None, limit=None):
         headers["Content-Type"] = "text/xml"
     request = Request(f"https://{host}{path}", data=data, headers=headers)
     # Only the two fixed HTTPS registries above can be used here.
-    with urlopen(request, timeout=20) as response:  # nosec B310
+    with build_opener(RegistryRedirect()).open(request, timeout=20) as response:  # nosec B310
         destination = urlparse(response.geturl())
         if destination.scheme != "https" or destination.netloc != host:
             raise ValueError(f"Unexpected redirect for {host}{path}")
@@ -222,7 +237,7 @@ def python_dependency_edges(lock, direct):
         raise ValueError(f"Missing dependency provenance in Python lock: {sorted(missing)}")
 
 
-def write_sbom(destination, packages):
+def sbom_document(packages):
     refs = {(ecosystem, name): f"pkg:{ecosystem}/{quote(name, safe='/')}@{quote(version, safe='')}"
             for ecosystem, name, version in packages}
     components = [
@@ -243,13 +258,16 @@ def write_sbom(destination, packages):
         sections = NPM_SECTIONS if not location else ("dependencies", "optionalDependencies", "peerDependencies")
         graph[reference].update(refs["npm", name] for section in sections for name in record.get(section, {}))
 
-    document = {
+    return {
         "bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
         "metadata": {"component": {"type": "application", "name": root, "bom-ref": root}},
         "components": components,
         "dependencies": [{"ref": ref, "dependsOn": sorted(children)} for ref, children in sorted(graph.items())],
     }
-    destination.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+
+
+def write_sbom(destination, packages):
+    destination.write_text(json.dumps(sbom_document(packages), indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

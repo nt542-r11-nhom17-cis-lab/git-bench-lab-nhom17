@@ -9,6 +9,7 @@ on:
       - 'scripts/monitor-build.sh'
       - 'scripts/dependency-*.py'
       - 'scripts/deploy-lab.py'
+      - 'scripts/verify-build-outputs.py'
       - 'scripts/deployment-audit.py'
       - 'database_config.py'
       - 'package*.json'
@@ -262,9 +263,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git get-tar-commit-id < dist/cis-lab.tar)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3.12 scripts/verify-build-outputs.py dist --commit "$GITHUB_SHA" > "$RUNNER_TEMP/build-verification.json"
           for destination in "$RUNNER_TEMP/cis-lab-a" "$RUNNER_TEMP/cis-lab-b"; do
-            python3.12 scripts/deploy-lab.py dist/cis-lab.tar . "$destination"
+            python3.12 scripts/deploy-lab.py dist/cis-lab.tar . "$destination" --commit "$GITHUB_SHA"
             env -i DB_HOST=localhost DB_PORT=6543 /usr/bin/python3.12 -I "$destination/database_config.py"
           done
           diff -qr "$RUNNER_TEMP/cis-lab-a" "$RUNNER_TEMP/cis-lab-b"
@@ -279,7 +281,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cis-lab-deployment-audit
-          path: ${{ runner.temp }}/deployment-audit.json
+          path: |
+            ${{ runner.temp }}/deployment-audit.json
+            ${{ runner.temp }}/build-verification.json
           retention-days: 30
           if-no-files-found: error
 
@@ -312,6 +316,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/verify-build-outputs.py dist --commit "$GITHUB_SHA"
           python3 scripts/dependency-submission.py dist/cis-lab.cdx.json > "$RUNNER_TEMP/cis-dependencies.json"
           gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input "$RUNNER_TEMP/cis-dependencies.json"
 

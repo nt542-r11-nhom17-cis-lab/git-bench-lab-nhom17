@@ -47,6 +47,14 @@ def collect(source):
     if metadata["default_branch"] not in {branch["name"] for branch in branches}:
         raise ValueError("The default branch is missing from the inventory")
 
+    public_forks = sorted({fork["full_name"] for page in fork_pages for fork in page if not fork["private"]})
+    count_matches = len(public_forks) == metadata["forks_count"]
+    if not count_matches:
+        print("::warning title=Fork inventory mismatch::Review the reported fork count against the public list")
+    inactive_repositories = sorted(
+        record["full_name"] for record in organization
+        if not record["archived"] and (not record.get("pushed_at") or datetime.fromisoformat(record["pushed_at"]) <= cutoff)
+    )
     return {
         "repository": metadata["full_name"],
         "checked_at": now.isoformat(),
@@ -55,8 +63,10 @@ def collect(source):
         "branches": branches,
         "organization_public_repositories": organization,
         "visibility_drift": visibility_changes,
+        "inactive_public_repositories_for_review": inactive_repositories,
         "fork_count": metadata["forks_count"],
-        "public_forks": [fork["full_name"] for page in fork_pages for fork in page if not fork["private"]],
+        "public_forks": public_forks,
+        "fork_count_matches_public_list": count_matches,
     }
 
 

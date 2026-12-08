@@ -80,7 +80,8 @@ def verify_pypi(wheel, name, version, publisher, verifier, offline):
 
 
 def check_wheels(directory, policy, verifier, offline=False, inventory=False):
-    expected = {name: info["version"] for name, info in policy["python"].items()}
+    locked = deps.python_requirements("requirements.lock", require_hashes=True)
+    expected = {name: version for name, (version, _) in locked.items()}
     seen = {}
     records = []
     for wheel in sorted(directory.glob("*.whl")):
@@ -88,6 +89,8 @@ def check_wheels(directory, policy, verifier, offline=False, inventory=False):
         name = deps.normalize(metadata["Name"])
         if name in seen or expected.get(name) != metadata["Version"]:
             raise ValueError(f"Unexpected or duplicate wheel {wheel.name}")
+        if hashlib.sha256(wheel.read_bytes()).hexdigest() not in locked[name][1]:
+            raise ValueError(f"Wheel SHA-256 does not match the lock: {wheel.name}")
         seen[name] = metadata["Version"]
         if verifier:
             publisher = policy["python"][name]["publisher"]

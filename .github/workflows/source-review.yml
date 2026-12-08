@@ -44,25 +44,29 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
     steps:
       - name: Monitor runner network (block)
         uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
         with:
           egress-policy: block
-          allowed-endpoints: github.com:443
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
           disable-telemetry: true
+      - name: Checkout the task verifier used by this workflow revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
       - name: Require a task reference in the pull request
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$PR_AUTHOR" == 'dependabot[bot]' ]]; then
-            echo 'Dependabot PR itself is the tracked update task.'
-            exit 0
-          fi
-          if ! grep -Eiq '^(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]+(#[1-9][0-9]*|https://github\.com/[^/[:space:]]+/[^/[:space:]]+/issues/[1-9][0-9]*)([[:space:].,]|$)' <<< "$PR_BODY"; then
-            echo 'Add Closes #ISSUE or Closes https://github.com/OWNER/REPO/issues/ISSUE to the PR body.'
-            exit 1
-          fi
+          python3 scripts/verify-pr-task.py
