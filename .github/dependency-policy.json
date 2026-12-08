@@ -1,9 +1,24 @@
 {
-  "policy_version": 1,
+  "policy_version": 2,
+  "allowed_licenses": ["Apache-2.0", "BSD-3-Clause", "MIT", "MPL-2.0"],
   "python": {
-    "requests": "2.34.2"
+    "certifi": {"version": "2026.10.18", "roles": ["Owner:Lukasa"], "publisher": "https://github.com/certifi/python-certifi"},
+    "charset-normalizer": {"version": "3.5.2", "roles": ["Owner:Ousret"], "publisher": "https://github.com/jawah/charset_normalizer"},
+    "idna": {"version": "3.20", "roles": ["Owner:kjd"], "publisher": "https://github.com/kjd/idna"},
+    "requests": {"version": "2.34.2", "roles": ["Owner:graffatcolmingov", "Owner:Lukasa", "Owner:nateprewitt"], "publisher": "https://github.com/psf/requests"},
+    "urllib3": {"version": "2.8.0", "roles": ["Owner:illia-v", "Owner:SethMichaelLarson", "Owner:shazow"], "publisher": "https://github.com/urllib3/urllib3"}
+  },
+  "npm_registry_keys": {
+    "SHA256:jl3bwswu80PjjokCgh0o2w5c2U4LhQAE57gj9cz1kzA": "SHA256:HpCKVUWf5t2sHMvBN+qGMe6DcDL+wqLMxSizjYHxcQg",
+    "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U": "SHA256:+xkKRiEjRDUAy822UZYj5xeenzjYStTpNity0raLYsE"
   },
   "npm": {
-    "is-number": "7.0.0"
+    "is-number": {"version": "7.0.0", "accounts": ["doowb", "jonschlinkert", "realityking"]}
+  },
+  "age_exceptions": {
+    "pypi/certifi@2026.10.18": {
+      "expires_utc": "2026-12-18T00:00:00Z",
+      "record": "docs/cis-exceptions.md#cis-318--certifi"
+    }
   }
 }

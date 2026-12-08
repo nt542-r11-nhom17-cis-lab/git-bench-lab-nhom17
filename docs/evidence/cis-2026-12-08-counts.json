@@ -1,0 +1,46 @@
+{
+  "totals_120": {
+    "Đạt đã xác minh": 38,
+    "Đã triển khai và chờ xác minh trên main": 22,
+    "Ngoại lệ đã phê duyệt": 17,
+    "Cần quyền hoặc bằng chứng ngoài repo": 43
+  },
+  "totals_historic_scope_116": {
+    "Đạt đã xác minh": 38,
+    "Đã triển khai và chờ xác minh trên main": 22,
+    "Ngoại lệ đã phê duyệt": 14,
+    "Cần quyền hoặc bằng chứng ngoài repo": 42
+  },
+  "chapters": {
+    "1": {
+      "Đạt đã xác minh": 21,
+      "Đã triển khai và chờ xác minh trên main": 4,
+      "Ngoại lệ đã phê duyệt": 4,
+      "Cần quyền hoặc bằng chứng ngoài repo": 21
+    },
+    "2": {
+      "Đạt đã xác minh": 14,
+      "Đã triển khai và chờ xác minh trên main": 6,
+      "Ngoại lệ đã phê duyệt": 3,
+      "Cần quyền hoặc bằng chứng ngoài repo": 10
+    },
+    "3": {
+      "Đạt đã xác minh": 2,
+      "Đã triển khai và chờ xác minh trên main": 4,
+      "Ngoại lệ đã phê duyệt": 1,
+      "Cần quyền hoặc bằng chứng ngoài repo": 5
+    },
+    "4": {
+      "Đạt đã xác minh": 0,
+      "Đã triển khai và chờ xác minh trên main": 2,
+      "Ngoại lệ đã phê duyệt": 7,
+      "Cần quyền hoặc bằng chứng ngoài repo": 5
+    },
+    "5": {
+      "Đạt đã xác minh": 1,
+      "Đã triển khai và chờ xác minh trên main": 6,
+      "Ngoại lệ đã phê duyệt": 2,
+      "Cần quyền hoặc bằng chứng ngoài repo": 2
+    }
+  }
+}
