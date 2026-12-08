@@ -43,12 +43,19 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY" > "$RUNNER_TEMP/repository.json"
           gh api --paginate "orgs/$GITHUB_REPOSITORY_OWNER/repos?type=public&per_page=100" |
-            jq -s '[.[][] | {full_name, visibility, archived, pushed_at}]' > "$RUNNER_TEMP/organization.json"
+            jq -s '[.[][] | {full_name, visibility, archived, pushed_at, forks_count}]' > "$RUNNER_TEMP/organization.json"
           gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
             jq -s '[.[][] | select(.head.repo.full_name == .base.repo.full_name) | .head.ref] | unique' > "$RUNNER_TEMP/open-pr-branches.json"
           gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" |
             jq -s '[.[][] | select(.protected) | .name]' > "$RUNNER_TEMP/protected-branches.json"
-          gh api --paginate "repos/$GITHUB_REPOSITORY/forks?per_page=100" | jq -s . > "$RUNNER_TEMP/forks.json"
+          jq -r '.[].full_name' "$RUNNER_TEMP/organization.json" > "$RUNNER_TEMP/public-repositories.txt"
+          while IFS= read -r repository; do
+            [[ $repository =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && ${repository%%/*} == "$GITHUB_REPOSITORY_OWNER" ]]
+            gh api --paginate --slurp "repos/$repository/forks?per_page=100" > "$RUNNER_TEMP/fork-pages.json"
+            jq -cn --arg repository "$repository" --slurpfile pages "$RUNNER_TEMP/fork-pages.json" \
+              '{repository: $repository, pages: $pages[0]}'
+          done < "$RUNNER_TEMP/public-repositories.txt" > "$RUNNER_TEMP/fork-snapshots.jsonl"
+          jq -s . "$RUNNER_TEMP/fork-snapshots.jsonl" > "$RUNNER_TEMP/organization-forks.json"
           git for-each-ref --format='%(refname:strip=3)%09%(committerdate:iso-strict)' \
             refs/remotes/origin/ > "$RUNNER_TEMP/branches.tsv"
           python scripts/repository-inventory.py "$RUNNER_TEMP"

@@ -8,7 +8,6 @@ import sys
 
 def collect(source):
     metadata = json.loads((source / "repository.json").read_text(encoding="utf-8"))
-    fork_pages = json.loads((source / "forks.json").read_text(encoding="utf-8"))
     expected = json.loads(Path(".github/public-repository-inventory.json").read_text(encoding="utf-8"))
     if metadata["owner"]["login"].casefold() != expected["organization"].casefold():
         raise ValueError("Repository owner does not match the reviewed inventory")
@@ -47,10 +46,24 @@ def collect(source):
     if metadata["default_branch"] not in {branch["name"] for branch in branches}:
         raise ValueError("The default branch is missing from the inventory")
 
-    public_forks = sorted({fork["full_name"] for page in fork_pages for fork in page if not fork["private"]})
-    count_matches = len(public_forks) == metadata["forks_count"]
-    if not count_matches:
-        print("::warning title=Fork inventory mismatch::Review the reported fork count against the public list")
+    fork_snapshots = json.loads((source / "organization-forks.json").read_text(encoding="utf-8"))
+    fork_pages_by_repo = {entry["repository"]: entry["pages"] for entry in fork_snapshots}
+    if len(fork_pages_by_repo) != len(fork_snapshots) or fork_pages_by_repo.keys() != observed.keys():
+        raise ValueError("Fork snapshots must cover each repository in the public inventory exactly once")
+    forks_by_repo = {}
+    for record in organization:
+        name = record["full_name"]
+        pages = fork_pages_by_repo[name]
+        public = sorted({fork["full_name"] for page in pages for fork in page if not fork["private"]})
+        reported = record["forks_count"]
+        matches = len(public) == reported
+        if not matches:
+            print(f"::warning title=Fork inventory mismatch::Review the reported fork count for {name}")
+        forks_by_repo[name] = {
+            "fork_count": reported,
+            "public_forks": public,
+            "fork_count_matches_public_list": matches,
+        }
     inactive_repositories = sorted(
         record["full_name"] for record in organization
         if not record["archived"] and (not record.get("pushed_at") or datetime.fromisoformat(record["pushed_at"]) <= cutoff)
@@ -64,9 +77,8 @@ def collect(source):
         "organization_public_repositories": organization,
         "visibility_drift": visibility_changes,
         "inactive_public_repositories_for_review": inactive_repositories,
-        "fork_count": metadata["forks_count"],
-        "public_forks": public_forks,
-        "fork_count_matches_public_list": count_matches,
+        "organization_public_forks": forks_by_repo,
+        **forks_by_repo[metadata["full_name"]],
     }
 
 
@@ -78,4 +90,5 @@ if __name__ == "__main__":
     print("Unprotected stale branches without open PR:", sum(branch["requires_owner_review"] for branch in inventory["branches"]))
     print("Public organization repositories:", len(inventory["organization_public_repositories"]))
     print("Visibility drift entries:", len(inventory["visibility_drift"]))
-    print("Fork count:", inventory["fork_count"])
+    print("Repositories with fork snapshots:", len(inventory["organization_public_forks"]))
+    print("Target repository fork count:", inventory["fork_count"])
