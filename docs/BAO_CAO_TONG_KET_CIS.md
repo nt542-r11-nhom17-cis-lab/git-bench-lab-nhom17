@@ -1,5 +1,17 @@
 # Tổng kết CIS GitHub Benchmark v1.2.0
 
+## Đối chiếu danh sách 61 mã ngày 2026-12-08
+
+| Phạm vi | Đạt đã xác minh | Ngoại lệ đã duyệt | Đã triển khai, còn thiếu bằng chứng cụ thể | Bị chặn bởi điều kiện bên ngoài |
+| --- | ---: | ---: | ---: | ---: |
+| 61 mã trong danh sách ban đầu | 2 | 14 | 21 | 24 |
+| 120 mã trong toàn ma trận | 38 | 17 | 22 | 43 |
+
+Trong danh sách 61, `1.1.1` và `5.1.5` đã đạt trong phạm vi lab. Bổ sung đối chiếu cục bộ cho 24 mã, giữ kết luận Audit của cả 120 mã. Hai checkout độc lập của commit kỹ thuật `7ec4459` tạo TAR, SBOM và `build.info` giống từng byte. Sáu thành phần khớp lockfiles trong TAR. Hai lần cài lab độc lập cho sáu file có SHA-256 bằng nhau. 2.4.4 và 2.4.5 có kết quả ở PR #6, PR #8 và local. Còn thiếu run đúng SHA trên main và xác nhận độ phủ của mọi build trong phạm vi. [Checklist theo mã](CIS_CHECKLIST_61.md) · [Kết quả kiểm thử](evidence/cis-61-local.json) · [Handoff GitHub](CIS_HANDOFF_STATUS.md#tiếp-tục-github-sau-đăng-nhập)
+
+Cả 17 ngoại lệ đã được đối chiếu với hồ sơ và lịch tái xét. Mốc gần nhất là tái xét `certifi` khi bản vá đủ 60 ngày vào 2026-12-17 16:21:07 UTC, trước hạn ngoại lệ 2026-12-18 00:00 UTC. [Hồ sơ ngoại lệ](cis-exceptions.md)
+
+
 Đối chiếu ngày 2026-12-08, giờ Việt Nam. Repo `nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17`. [Ma trận 120 mã](cis-controls.csv) · [Handoff và giới hạn](CIS_HANDOFF_STATUS.md) · [Ngoại lệ](cis-exceptions.md)
 
 ## Cập nhật cục bộ sau checkpoint `a5f15de`

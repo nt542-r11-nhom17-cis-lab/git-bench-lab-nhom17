@@ -1,5 +1,64 @@
 # Handoff CIS ngày 2026-12-08
 
+## Tiếp tục GitHub sau đăng nhập
+
+Bảng thao tác duy nhất theo từng mã nằm ở [Checklist 61 mã](CIS_CHECKLIST_61.md). Đối chiếu 61/61 với ma trận tại `94cf2bc`. Kết quả 2 đạt, 14 ngoại lệ, 21 đã triển khai còn thiếu bằng chứng cụ thể và 24 bị chặn bởi điều kiện bên ngoài. Mã đạt là `1.1.1` và `5.1.5`. Toàn ma trận có 38 đạt, 17 ngoại lệ, 22 đã triển khai còn thiếu bằng chứng và 43 cần quyền hoặc bằng chứng ngoài repo. Có 24 dòng trong danh sách 61 được bổ sung bằng chứng hoặc đối chiếu cục bộ. Không có mã đổi trạng thái.
+
+Commit kỹ thuật `7ec4459b3f9fe9793c849ea92f03550331278959` có kết quả 13 phép thử Python, năm phép thử npm, Actionlint 1.7.1, Bash syntax và `check-build-policy.py`. Bandit 1.8.6 chạy sạch ở `35c6c8c` sau khi giới hạn chú thích cho lời gọi Bash cố định trong fixture. Hai checkout độc lập tạo ba đầu ra trùng byte và hai bản cài lab tạo sáu file trùng SHA-256. Đã đối chiếu bốn cạnh phụ thuộc từ năm wheel PyPI kiểm hash. [JSON kiểm thử](evidence/cis-61-local.json)
+
+Ngày 2026-12-08, `gh auth status --hostname github.com` trả exit 1. `ls-remote` kiểm được `main` tại `a732daf3f3e3811d302b140800b1771af4aaedfd`, `work` và `refs/pull/8/head` tại `36cdfbf341128e30678b24b9a07e0003eb170282`. Ref công khai cho biết SHA của head. Trạng thái duyệt, quyền admin và kết luận CI của head cập nhật cần xác nhận bằng phiên đã đăng nhập. Audit REST chưa xác thực trả 403 giới hạn request ngay tại GET /repos/{owner}/{repo}. Chưa đo được quyền trên từng endpoint Owner. Các commit mới đang ở nhánh cục bộ.
+
+1. Đăng nhập và kiểm tra lịch sử. Chạy từ checkout `cis/final-evidence`. Chỉ chạy lệnh push có điều kiện khi PR #8 còn mở, head là `work`, `headRefOid` trùng `origin/work` và `merge-base --is-ancestor` trả 0. Nếu phân kỳ, kiểm các commit mới và tích hợp bằng commit giữ lịch sử rồi xác minh lại. Nếu PR đã merge, đối chiếu main và mở PR mới cho phần còn thiếu. Giữ nguyên ruleset và yêu cầu duyệt trên head cuối.
+
+   ```bash
+   gh auth login --web
+   gh auth status --hostname github.com
+   git fetch origin main work
+   git status --short --branch
+   gh pr view 8 --repo nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17 --json state,headRefName,headRefOid,baseRefName,reviewDecision,mergeStateStatus
+   git log --oneline --left-right origin/work...HEAD
+   git merge-base --is-ancestor origin/work HEAD
+   # Chỉ khi tất cả điều kiện trên đã được xác nhận
+   git push origin HEAD:refs/heads/work
+   gh pr checks 8 --watch
+   ```
+
+2. Chọn run theo SHA vừa push và ghi đủ job thành công, lỗi hoặc skip. Kiểm tra Source review, Python/npm vulnerability, scanner Actionlint/Trivy/Gitleaks, Runner Check và resource monitor. Với build, ghi hai job `Build application package (a/b)`, `Verify reproducible build and SBOM`, job xác minh OIDC của nhánh và `Verify and deploy to isolated lab`. Job `Submit verified application dependency graph` chạy trên main. Job mã hóa ở PR chỉ là phép thử cách ly. Sau khi mã đã vào main và có quyền phù hợp, `artifact-encryption.yml` cần run riêng với khóa được duyệt và reviewer của `trusted-decryption`.
+
+   ```bash
+   gh run list --branch work --commit PUSH_SHA --limit 30
+   gh run view RUN_ID --json headSha,headBranch,event,conclusion,jobs,url
+   gh run view RUN_ID --job JOB_ID --log
+   ```
+
+3. Reviewer duyệt commit cuối theo ruleset. Khi merge thành công, fetch lại main, xác nhận mã đã có trên revision đích, tìm run `app-build.yml` đúng SHA. Nếu chưa có run và workflow đã nằm trên main, dispatch không truyền `release_tag`. Job publish sẽ skip. Chỉ publish khi phiên bản được xác nhận riêng. Với 2.4.4, lưu log hai checkout/runner và các digest trùng. Với 2.4.5, đối chiếu SBOM với manifest và lockfiles trong TAR của cùng run và lưu danh sách mọi build trong phạm vi. Với inventory, dispatch `repository-inventory.yml` sau khi workflow đã nằm trên nhánh mặc định.
+
+   ```bash
+   git fetch origin main
+   git rev-parse origin/main
+   gh run list --workflow app-build.yml --branch main --commit MAIN_SHA
+   gh workflow run app-build.yml --ref main
+   gh run list --workflow app-build.yml --branch main --commit MAIN_SHA
+   gh run watch RUN_ID --exit-status
+   gh run download RUN_ID -n cis-lab-build -D evidence-main
+   git switch --detach MAIN_SHA  # dùng checkout kiểm toán riêng
+   python scripts/verify-build-outputs.py evidence-main --commit MAIN_SHA
+   ```
+
+4. Owner chạy `bash scripts/github-setup/setup.sh --audit --org` với phiên đã xác thực, lưu stderr đã lọc và endpoint cho từng 403/404. Trước khi đổi thiết lập, đối chiếu từng mục trong checklist với vai trò được cấp. Cần Owner cho Member privileges, People/Outside collaborators, Installed GitHub Apps và Audit log. Cần người quản lý registry/receiver hoặc production cho xuất policy, kết quả thử và bằng chứng ở đích. Đổi quyền org, xóa đối tượng hoặc publish cần xác nhận riêng. [Cách chạy workflow thủ công](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [GitHub Audit log](https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/reviewing-the-audit-log-for-your-organization)
+
+### Bằng chứng build hiện có
+
+SHA của PR trong bảng là ref head đã quan sát. Workflow pull_request có thể checkout commit merge tạm. Dùng headSha trong metadata run và build.info để ghi revision đã build sau đăng nhập.
+
+| Phạm vi | SHA head ghi nhận | Job và kết luận |
+| --- | --- | --- |
+| PR #6 | `d612798c16606475a27bb3bf810af35691c6a127` | Verify reproducible build and SBOM thành công. [Run 47659548206, job 146113964148](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47659548206/job/146113964148) |
+| PR #8 và work tại checkpoint | `36cdfbf341128e30678b24b9a07e0003eb170282` | Verify reproducible build and SBOM thành công. [Run 47746814471, job 146390494182](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746814471/job/146390494182) · [Deploy lab, job 146390590400](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/47746814471/job/146390590400) |
+| Hai checkout cục bộ | `7ec4459b3f9fe9793c849ea92f03550331278959` | Ba đầu ra trùng byte. SHA-256 và kết quả đối chiếu sáu gói trong [JSON](evidence/cis-61-local.json). |
+| main tại checkpoint | `a732daf3f3e3811d302b140800b1771af4aaedfd` | Run cũ dùng build mẫu, cần main có dedicated application build để xác minh 2.4.4 và 2.4.5. [Run cũ 46996652456](https://github.com/nt542-r11-nhom17-cis-lab/git-bench-lab-nhom17/actions/runs/46996652456/attempts/2) |
+
+
 [Tổng kết và số liệu theo từng phần](BAO_CAO_TONG_KET_CIS.md) · [Ma trận 120 mã](cis-controls.csv) · [Ngoại lệ được duyệt](cis-exceptions.md)
 
 ## Cập nhật cục bộ sau checkpoint `a5f15de`

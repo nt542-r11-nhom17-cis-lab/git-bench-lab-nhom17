@@ -1,5 +1,7 @@
 # Hồ sơ ngoại lệ CIS GitHub Benchmark v1.2.0
 
+Đối chiếu ngày 2026-12-08 xác nhận đủ 17 quyết định và lịch tái xét hiện hành. Có 14 mã trong danh sách 61. [Bảng đối chiếu và lịch từng mã](CIS_CHECKLIST_61.md#đối-chiếu-17-ngoại-lệ).
+
 **Đã phê duyệt ngoại lệ (CIS Exception) · Owner (Organization/Repo) · 2026-12-07, giờ Việt Nam.** Nguồn quyết định là xác nhận trực tiếp của Owner trong yêu cầu cập nhật hồ sơ. Quyết định áp dụng cho 3.1.8 và toàn bộ 16 mã trong bảng phạm vi. Owner chấp nhận rủi ro đã mô tả với các biện pháp bù trừ, hạn và lịch tái xét hiện hành.
 
 ## CIS 3.1.8 — certifi
