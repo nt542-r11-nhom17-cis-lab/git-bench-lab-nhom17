@@ -79,7 +79,9 @@ jobs:
         uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
         with:
           egress-policy: block
-          allowed-endpoints: "" # Only Harden Runner’s built-in GitHub endpoints
+          allowed-endpoints: >-
+            github.com:443
+            results-receiver.actions.githubusercontent.com:443
           disable-telemetry: true
       - name: Download both independent builds
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -94,7 +96,13 @@ jobs:
           for filename in build.info cis-lab.tar cis-lab.cdx.json; do
             cmp "replicas/cis-lab-build-a/$filename" "replicas/cis-lab-build-b/$filename"
           done
-          sha256sum replicas/cis-lab-build-a/{build.info,cis-lab.tar,cis-lab.cdx.json}
+          {
+            printf '## Reproducible application build\n\n'
+            printf 'Two independent jobs produced identical outputs for commit `%s`.\n\n' "$GITHUB_SHA"
+            printf '```text\n'
+            (cd replicas/cis-lab-build-a && sha256sum build.info cis-lab.tar cis-lab.cdx.json)
+            printf '```\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Publish verified build outputs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

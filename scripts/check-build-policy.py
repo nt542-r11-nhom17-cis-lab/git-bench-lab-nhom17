@@ -53,10 +53,10 @@ def check_policy():
             ):
                 raise ValueError(f"{path}:{job_id}: missing required first-step egress block")
             endpoints = config.get("allowed-endpoints", "").split()
-            if len(endpoints) != len(set(endpoints)) or any(
+            if not endpoints or len(endpoints) != len(set(endpoints)) or any(
                 HTTPS_ENDPOINT.fullmatch(endpoint) is None for endpoint in endpoints
             ):
-                raise ValueError(f"{path}:{job_id}: expected distinct HTTPS host:port entries")
+                raise ValueError(f"{path}:{job_id}: expected a non-empty list of distinct HTTPS host:port entries")
             guarded_jobs += 1
         for ref in actions(workflow):
             if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref):
