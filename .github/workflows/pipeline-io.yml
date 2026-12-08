@@ -296,8 +296,9 @@ jobs:
           umask 077
           openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/fixture.pem"
           trap 'rm -f "$RUNNER_TEMP/fixture.pem"' EXIT
-          export RECIPIENT_PUBLIC_KEY="$(openssl pkey -in "$RUNNER_TEMP/fixture.pem" -pubout)"
-          export PRIVATE_KEY_PEM="$(cat "$RUNNER_TEMP/fixture.pem")"
+          RECIPIENT_PUBLIC_KEY="$(openssl pkey -in "$RUNNER_TEMP/fixture.pem" -pubout)"
+          PRIVATE_KEY_PEM="$(cat "$RUNNER_TEMP/fixture.pem")"
+          export RECIPIENT_PUBLIC_KEY PRIVATE_KEY_PEM
           "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py seal-files --directory delivery --files-from output \
             --file message.txt --file message.txt.sig --file runner-sbom.spdx.json \
           --file runner-sbom.spdx.json.sig --file origin.json --file origin.json.sig --file lab-public-key.pem
