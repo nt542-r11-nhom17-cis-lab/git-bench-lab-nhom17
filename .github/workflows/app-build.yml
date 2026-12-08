@@ -99,7 +99,7 @@ jobs:
           done
           {
             printf '## Reproducible application build\n\n'
-            printf 'Two independent jobs produced identical outputs for commit `%s`.\n\n' "$GITHUB_SHA"
+            printf 'Two independent jobs produced identical outputs for commit %s.\n\n' "$GITHUB_SHA"
             printf '```text\n'
             (cd replicas/cis-lab-build-a && sha256sum build.info cis-lab.tar cis-lab.cdx.json)
             printf '```\n'
