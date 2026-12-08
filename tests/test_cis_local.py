@@ -9,7 +9,8 @@ import json
 import os
 from pathlib import Path
 import shutil
-import subprocess
+# The attestation fixture invokes a local Bash process.
+import subprocess  # nosec B404
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
@@ -238,13 +239,18 @@ class SourceFixtures(unittest.TestCase):
             export -f gh
             bash scripts/verify-build-attestations.sh "$CIS_MOCK_PATH" --probe
             '''
-            passed = subprocess.run([bash, "--noprofile", "--norc", "-c", command], cwd=ROOT, env=env,
-                                    text=True, capture_output=True)
+            # Bash and the script are controlled by the fixture; no external inputs reach the command.
+            passed = subprocess.run(  # nosec B603
+                [bash, "--noprofile", "--norc", "-c", command], cwd=ROOT, env=env,
+                text=True, capture_output=True,
+            )
             self.assertEqual(passed.returncode, 0, passed.stderr)
             self.assertIn("rejected tampered and wrong-ref inputs", passed.stdout)
             env["GITHUB_SHA"] = "abc1234"
-            denied = subprocess.run([bash, "--noprofile", "--norc", "-c", command], cwd=ROOT, env=env,
-                                    text=True, capture_output=True)
+            denied = subprocess.run(  # nosec B603
+                [bash, "--noprofile", "--norc", "-c", command], cwd=ROOT, env=env,
+                text=True, capture_output=True,
+            )
             self.assertEqual(denied.returncode, 2)
             self.assertIn("full lowercase checkout SHA", denied.stderr)
 
