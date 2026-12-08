@@ -1,0 +1,40 @@
+{
+  "date_vietnam": "2026-12-08",
+  "tested_commit": "d6c241c94f7c478477d9cefa6ca0778dcfd2b19d",
+  "actionlint": "1.7.1 passed",
+  "bash_syntax": "passed",
+  "policy": [
+    "Validated pins for 4 CI lockfiles, 13 workflows and the lab base image",
+    "Runner network policy: 29 jobs enforce egress block"
+  ],
+  "empty_allowlist_rejected": true,
+  "manifest_mismatch_rejected": true,
+  "artifact_replicas": 2,
+  "artifact_sha256": {
+    "build.info": "c98a467a99ea11258fedfa4b1f43c3d111eff75a1aa4ef72a04f266e434717aa",
+    "cis-lab.tar": "5b0ded8a19541d4b2cd99a3906d97de8ed9bf294467fec8be615bf7ae7ee4331",
+    "cis-lab.cdx.json": "62a19823abad278c49b3d6dec6e03b190c70b95d22a9abf3c1988f183292e1b5"
+  },
+  "cyclonedx_components": [
+    "pkg:npm/is-number@7.0.0",
+    "pkg:pypi/certifi@2026.10.18",
+    "pkg:pypi/charset-normalizer@3.5.2",
+    "pkg:pypi/idna@3.20",
+    "pkg:pypi/requests@2.34.2",
+    "pkg:pypi/urllib3@2.8.0"
+  ],
+  "local_dependency_snapshot_manifests": [
+    "package-lock.json",
+    "requirements.lock"
+  ],
+  "equal_lab_deployments": 2,
+  "installed_files_checked": 6,
+  "encryption_test": [
+    "Wrong recipient rejected",
+    "Ciphertext modification rejected",
+    "Encryption round trip verified"
+  ],
+  "certifi_latest_file_upload_utc": "2026-10-18T16:21:07.655710Z",
+  "certifi_pypi_advisories": [],
+  "certifi_advisory": "https://github.com/advisories/GHSA-6q48-6c7w-9gw2"
+}

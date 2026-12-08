@@ -1,0 +1,102 @@
+{
+  "tested_commit": "7ec4459b3f9fe9793c849ea92f03550331278959",
+  "date_vietnam": "2026-12-08",
+  "scope": "local and offline",
+  "python_fixtures": [
+    "test_archive_and_sbom_match_and_distinguish_supplier_proof (test_cis_local.BuildFixtures.test_archive_and_sbom_match_and_distinguish_supplier_proof)",
+    "test_offline_signature_and_encryption_reject_wrong_inputs (test_cis_local.BuildFixtures.test_offline_signature_and_encryption_reject_wrong_inputs)",
+    "test_registry_redirect_rejects_unapproved_host_before_fetch (test_cis_local.BuildFixtures.test_registry_redirect_rejects_unapproved_host_before_fetch)",
+    "test_rejects_changed_build_info (test_cis_local.BuildFixtures.test_rejects_changed_build_info)",
+    "test_rejects_changed_sbom_edge_or_component (test_cis_local.BuildFixtures.test_rejects_changed_sbom_edge_or_component)",
+    "test_rejects_lab_config_credential_and_default_without_logging_value (test_cis_local.BuildFixtures.test_rejects_lab_config_credential_and_default_without_logging_value)",
+    "test_rejects_manifest_schema_and_python_version_before_install (test_cis_local.BuildFixtures.test_rejects_manifest_schema_and_python_version_before_install)",
+    "test_rejects_modified_file_and_wrong_archive_commit_before_install (test_cis_local.BuildFixtures.test_rejects_modified_file_and_wrong_archive_commit_before_install)",
+    "test_rejects_unapproved_npm_host_or_different_tarball_path (test_cis_local.BuildFixtures.test_rejects_unapproved_npm_host_or_different_tarball_path)",
+    "test_verifies_wheel_hash_even_when_metadata_matches (test_cis_local.BuildFixtures.test_verifies_wheel_hash_even_when_metadata_matches)",
+    "test_attestation_gate_checks_checkout_signer_and_rejects_tamper (test_cis_local.SourceFixtures.test_attestation_gate_checks_checkout_signer_and_rejects_tamper)",
+    "test_inventory_reconciles_forks_and_preserves_protected_or_pr_branches (test_cis_local.SourceFixtures.test_inventory_reconciles_forks_and_preserves_protected_or_pr_branches)",
+    "test_task_reference_accepts_issue_and_rejects_pull_request_or_missing_issue (test_cis_local.SourceFixtures.test_task_reference_accepts_issue_and_rejects_pull_request_or_missing_issue)"
+  ],
+  "npm_fixtures": [
+    "valid",
+    "wrong origin",
+    "wrong hash",
+    "wrong signature",
+    "wrong key"
+  ],
+  "actionlint": "1.7.1 passed",
+  "bash_syntax": "passed",
+  "build_checkouts": 2,
+  "byte_identical_outputs_sha256": {
+    "build.info": "c98a467a99ea11258fedfa4b1f43c3d111eff75a1aa4ef72a04f266e434717aa",
+    "cis-lab.tar": "fac88c8b8a72747fe6d2148e6f1cbb0048e61245e2cd39cb420e0e29a5628b7a",
+    "cis-lab.cdx.json": "2cb1f83b997f87a0cc0d4989b124b3b03c33016645c95ed733b561c97f044efe"
+  },
+  "sbom_archive_verifier": {
+    "scope": "repository-generated evidence for the isolated lab",
+    "supplier_attestations_verified": false,
+    "commit": "7ec4459b3f9fe9793c849ea92f03550331278959",
+    "sha256": {
+      "build.info": "c98a467a99ea11258fedfa4b1f43c3d111eff75a1aa4ef72a04f266e434717aa",
+      "cis-lab.tar": "fac88c8b8a72747fe6d2148e6f1cbb0048e61245e2cd39cb420e0e29a5628b7a",
+      "cis-lab.cdx.json": "2cb1f83b997f87a0cc0d4989b124b3b03c33016645c95ed733b561c97f044efe"
+    },
+    "components": 6
+  },
+  "identical_lab_deployments": 2,
+  "files_compared_in_each_deployment": 6,
+  "previous_evidence_commit": "a5f15de8a2cbf7575bac7d74bb7410a220495755",
+  "build_policy": {
+    "pyyaml": "6.0.4",
+    "result": [
+      "Validated pins for 4 CI lockfiles, 13 workflows and the lab base image",
+      "Runner network policy: 29 jobs enforce egress block"
+    ]
+  },
+  "pypi_lock_verification": {
+    "wheels": [
+      {
+        "sha256": "73191c47aaa79da394e8fee2dbc2ec827432cab56311122c9e47abf79e390f62",
+        "filename": "certifi-2026.10.18-py3-none-any.whl"
+      },
+      {
+        "sha256": "3d31298449090ab8d47b7b1b2a555ff73cac7ed438a08b7ac160980c7ebed649",
+        "filename": "charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+      },
+      {
+        "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+        "filename": "idna-3.20-py3-none-any.whl"
+      },
+      {
+        "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+        "filename": "requests-2.34.2-py3-none-any.whl"
+      },
+      {
+        "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+        "filename": "urllib3-2.8.0-py3-none-any.whl"
+      }
+    ],
+    "registry": "https://pypi.org/simple/",
+    "result": [
+      "pypi/certifi: MPL-2.0",
+      "pypi/charset-normalizer: MIT",
+      "pypi/idna: BSD-3-Clause",
+      "pypi/requests: Apache-2.0",
+      "pypi/urllib3: MIT",
+      "Verified 4 runtime dependency edges against hashed wheel metadata."
+    ],
+    "supplier_sbom_signature_verified": false
+  },
+  "post_fixture_bandit_check": {
+    "tested_code_commit": "35c6c8c",
+    "version": "1.8.6",
+    "scope": "Windows local check of the same repository paths as Source review. Three scoped flags in a controlled test verified.",
+    "findings": 0
+  },
+  "resource_monitor_fixture": {
+    "platform": "MSYS Git Bash",
+    "condition": "MemAvailable missing, MemFree present",
+    "result": "passed",
+    "expected": "Numeric memory sample, warning at test threshold, child exit 23"
+  }
+}

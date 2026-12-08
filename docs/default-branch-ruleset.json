@@ -35,7 +35,17 @@
         "allowed_merge_methods": [
           "squash",
           "rebase"
-        ]
+        ],
+        "dismissal_restriction": {
+          "allowed_actors": [
+            {
+              "id": 5,
+              "type": "RepositoryRole"
+            }
+          ],
+          "enabled": true
+        },
+        "require_extra_approval_for_unattributed_changes": true
       }
     },
     {
@@ -69,6 +79,18 @@
           },
           {
             "context": "Verify npm package ownership"
+          },
+          {
+            "context": "Link change to tracked task"
+          },
+          {
+            "context": "Scan workflow configuration"
+          },
+          {
+            "context": "Verify minimum package age"
+          },
+          {
+            "context": "Verify reproducible build and SBOM"
           }
         ]
       }

@@ -1,7 +1,28 @@
 name: Dedicated Application Build Pipeline
 on:
   push:
+    branches: [main, work]
+    paths:
+      - '.github/workflows/app-build.yml'
+      - 'scripts/build-artifacts.sh'
+      - 'scripts/verify-build-attestations.sh'
+      - 'scripts/monitor-build.sh'
+      - 'scripts/dependency-*.py'
+      - 'scripts/deploy-lab.py'
+      - 'scripts/verify-build-outputs.py'
+      - 'scripts/deployment-audit.py'
+      - 'database_config.py'
+      - 'package*.json'
+      - 'requirements.*'
+      - 'deployment/**'
+  pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing vMAJOR.MINOR.PATCH tag pointing to this main commit
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -10,15 +31,357 @@ concurrency:
 
 jobs:
   compile-and-package:
-    name: Build sample output
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    name: Build application package (${{ matrix.replica }})
     timeout-minutes: 10
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        replica: [a, b]
     steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+          disable-telemetry: true
       - name: Checkout Source Code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - name: Build Artifact Only
+      - name: Build application archive and SBOM with resource monitoring
+        run: bash scripts/monitor-build.sh "$RUNNER_TEMP/resources.tsv" bash scripts/build-artifacts.sh dist
+
+      - name: Retain resource evidence per build worker
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-build-resources-${{ matrix.replica }}
+          path: ${{ runner.temp }}/resources.tsv
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Save build outputs for comparison
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-build-${{ matrix.replica }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  verify-reproducibility:
+    name: Verify reproducible build and SBOM
+    needs: compile-and-package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            results-receiver.actions.githubusercontent.com:443
+          disable-telemetry: true
+      - name: Download both independent builds
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: cis-lab-build-[ab]
+          path: replicas
+
+      - name: Compare build outputs byte for byte
+        shell: bash
         run: |
-          mkdir -p dist
-          echo "Build version 1.0.0" > dist/build.info
+          set -euo pipefail
+          for filename in build.info cis-lab.tar cis-lab.cdx.json; do
+            cmp "replicas/cis-lab-build-a/$filename" "replicas/cis-lab-build-b/$filename"
+          done
+          {
+            printf '## Reproducible application build\n\n'
+            printf 'Two independent jobs produced identical outputs for commit %s.\n\n' "$GITHUB_SHA"
+            printf '```text\n'
+            (cd replicas/cis-lab-build-a && sha256sum build.info cis-lab.tar cis-lab.cdx.json)
+            printf '```\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish verified build outputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-build
+          path: replicas/cis-lab-build-a/
+          if-no-files-found: error
+          retention-days: 7
+
+  attest:
+    name: Sign and verify build outputs and SBOM
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify-reproducibility
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # Request the GitHub OIDC signing identity.
+      attestations: write # Publish signed provenance and SBOM statements.
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            fulcio.sigstore.dev:443
+            rekor.sigstore.dev:443
+            tuf-repo-cdn.sigstore.dev:443
+            timestamp.sigstore.dev:443
+            fulcio.github.com:443
+            rekor.github.com:443
+            tuf-repo.github.com:443
+            timestamp.github.com:443
+          disable-telemetry: true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Download verified build outputs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cis-lab-build
+          path: dist
+      - name: Sign provenance for each output
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: |
+            dist/build.info
+            dist/cis-lab.tar
+            dist/cis-lab.cdx.json
+      - name: Sign the SBOM bound to the source archive digest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/cis-lab.tar
+          predicate-type: https://cyclonedx.org/bom
+          predicate-path: dist/cis-lab.cdx.json
+      - name: Verify source commit, workflow identity and SBOM predicate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/verify-build-attestations.sh dist
+      - name: Keep verification inputs with this run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-attested-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  attest-work-proof:
+    name: Verify OIDC signatures on work without releasing artifacts
+    if: github.event_name == 'push' && github.ref == 'refs/heads/work'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # Request the GitHub OIDC identity for the work-branch proof only.
+      attestations: write # Record the cryptographic proof without publishing a release.
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            fulcio.sigstore.dev:443
+            rekor.sigstore.dev:443
+            tuf-repo-cdn.sigstore.dev:443
+            timestamp.sigstore.dev:443
+            fulcio.github.com:443
+            rekor.github.com:443
+            tuf-repo.github.com:443
+            timestamp.github.com:443
+          disable-telemetry: true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build the three release-shaped outputs
+        run: bash scripts/monitor-build.sh "$RUNNER_TEMP/resources.tsv" bash scripts/build-artifacts.sh dist
+      - name: Sign output digests
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: |
+            dist/build.info
+            dist/cis-lab.tar
+            dist/cis-lab.cdx.json
+      - name: Sign the SBOM predicate for the archive
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/cis-lab.tar
+          predicate-type: https://cyclonedx.org/bom
+          predicate-path: dist/cis-lab.cdx.json
+      - name: Verify signatures and reject tampered bytes and the wrong ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/verify-build-attestations.sh dist --probe
+      - name: Retain signed proof inputs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-work-attestation-proof
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy-lab:
+    name: Verify and deploy to isolated lab
+    needs: [verify-reproducibility, attest]
+    if: >-
+      ${{ !cancelled() && needs.verify-reproducibility.result == 'success' &&
+        ((github.event_name == 'pull_request' && needs.attest.result == 'skipped') ||
+         (github.ref == 'refs/heads/main' && needs.attest.result == 'success')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            tuf-repo-cdn.sigstore.dev:443
+            tuf-repo.github.com:443
+          disable-telemetry: true
+      - name: Checkout exact source commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Download verified build outputs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cis-lab-build
+          path: dist
+      - name: Verify manifest and compare two deployments
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3.12 scripts/verify-build-outputs.py dist --commit "$GITHUB_SHA" > "$RUNNER_TEMP/build-verification.json"
+          for destination in "$RUNNER_TEMP/cis-lab-a" "$RUNNER_TEMP/cis-lab-b"; do
+            python3.12 scripts/deploy-lab.py dist/cis-lab.tar . "$destination" --commit "$GITHUB_SHA"
+            env -i DB_HOST=localhost DB_PORT=6543 /usr/bin/python3.12 -I "$destination/database_config.py"
+          done
+          diff -qr "$RUNNER_TEMP/cis-lab-a" "$RUNNER_TEMP/cis-lab-b"
+
+
+      - name: Record audited deployment configuration changes
+        env:
+          DEPLOYMENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 scripts/deployment-audit.py dist/cis-lab.tar "$RUNNER_TEMP/deployment-audit.json"
+
+      - name: Retain deployment change evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cis-lab-deployment-audit
+          path: |
+            ${{ runner.temp }}/deployment-audit.json
+            ${{ runner.temp }}/build-verification.json
+          retention-days: 30
+          if-no-files-found: error
+
+  dependency-submission:
+    name: Submit verified application dependency graph
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify-reproducibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # The GitHub dependency submission endpoint requires repository Contents write.
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+          disable-telemetry: true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cis-lab-build
+          path: dist
+      - name: Submit locked npm and PyPI components and edges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/verify-build-outputs.py dist --commit "$GITHUB_SHA"
+          python3 scripts/dependency-submission.py dist/cis-lab.cdx.json > "$RUNNER_TEMP/cis-dependencies.json"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input "$RUNNER_TEMP/cis-dependencies.json"
+
+  release:
+    name: Verify and publish attested release assets
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    needs: [attest, deploy-lab]
+    environment: release-publishing
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # Publish the verified assets to the pre-existing release tag.
+      attestations: read # Verify provenance again before publishing.
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            uploads.github.com:443
+            tuf-repo-cdn.sigstore.dev:443
+            tuf-repo.github.com:443
+          disable-telemetry: true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cis-lab-attested-build
+          path: dist
+      - name: Verify exact tag and assets before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ENABLED: ${{ vars.CIS_RELEASE_ENABLED }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RELEASE_ENABLED" = true
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git -c http.followRedirects=false fetch --no-tags origin "refs/tags/$RELEASE_TAG"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
+          bash scripts/verify-build-attestations.sh dist
+          find_release() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq -sc --arg tag "$RELEASE_TAG" '[.[][] | select(.tag_name == $tag)] |
+                  if length > 1 then error("ambiguous release tag") else .[0] end'
+          }
+          release=$(find_release)
+          if [[ "$release" == null ]]; then
+            gh release create "$RELEASE_TAG" --draft --verify-tag --generate-notes -- \
+              dist/build.info dist/cis-lab.tar dist/cis-lab.cdx.json
+            release=$(find_release)
+          fi
+          jq -e '[.assets[].name] | sort == ["build.info","cis-lab.cdx.json","cis-lab.tar"]' <<< "$release"
+          for file in build.info cis-lab.tar cis-lab.cdx.json; do
+            expected="sha256:$(sha256sum "dist/$file" | cut -d' ' -f1)"
+            actual=$(jq -er --arg file "$file" '.assets[] | select(.name == $file) | .digest' <<< "$release")
+            test "$actual" = "$expected"
+          done
+          if jq -e .draft <<< "$release" >/dev/null; then
+            id=$(jq -er .id <<< "$release")
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false |
+              jq -e '.draft == false and .published_at != null'
+          fi
