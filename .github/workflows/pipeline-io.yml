@@ -4,10 +4,18 @@ name: CIS - Pipeline Input Output
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/pipeline-io.yml"]
+    paths: [".github/workflows/pipeline-io.yml", "scripts/artifact-crypto.py", "ci/cryptography.lock"]
+  pull_request:
+    branches: [main]
+    paths: [".github/workflows/pipeline-io.yml", "scripts/artifact-crypto.py", "ci/cryptography.lock"]
   schedule:
     - cron: "31 3 * * 1"
   workflow_dispatch:
+    inputs:
+      verify_encrypted_delivery:
+        description: Verify the decrypted pipeline packet in trusted-decryption
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,7 +44,12 @@ jobs:
             api.github.com:443
             release-assets.githubusercontent.com:443
             raw.githubusercontent.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
           disable-telemetry: true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
       - name: Generate and validate output
         shell: bash
         run: |
@@ -262,17 +275,93 @@ jobs:
             echo "PASS: Modified copy rejected for $file"
           done
 
-      - name: Store signed artifact SBOM and origin
+      - name: Install locked artifact cryptography
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/cis-crypto"
+          "$RUNNER_TEMP/cis-crypto/bin/python" -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/cryptography.lock
+      - name: Encrypt signed pipeline delivery
+        if: github.ref == 'refs/heads/main'
+        env:
+          RECIPIENT_PUBLIC_KEY: ${{ vars.ARTIFACT_RECIPIENT_PUBLIC_KEY_PEM }}
+        run: |
+          "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py seal-files --directory delivery --files-from output \
+            --file message.txt --file message.txt.sig --file runner-sbom.spdx.json \
+          --file runner-sbom.spdx.json.sig --file origin.json --file origin.json.sig --file lab-public-key.pem
+      - name: Verify encrypted pipeline delivery with an isolated fixture key
+        if: github.ref != 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          openssl genpkey -quiet -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/fixture.pem"
+          trap 'rm -f "$RUNNER_TEMP/fixture.pem"' EXIT
+          export RECIPIENT_PUBLIC_KEY="$(openssl pkey -in "$RUNNER_TEMP/fixture.pem" -pubout)"
+          export PRIVATE_KEY_PEM="$(cat "$RUNNER_TEMP/fixture.pem")"
+          "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py seal-files --directory delivery --files-from output \
+            --file message.txt --file message.txt.sig --file runner-sbom.spdx.json \
+          --file runner-sbom.spdx.json.sig --file origin.json --file origin.json.sig --file lab-public-key.pem
+          "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py open-files --directory delivery --files-to "$RUNNER_TEMP/opened" \
+            --file message.txt --file message.txt.sig --file runner-sbom.spdx.json \
+          --file runner-sbom.spdx.json.sig --file origin.json --file origin.json.sig --file lab-public-key.pem
+          diff -qr output "$RUNNER_TEMP/opened"
+      - name: Upload ciphertext only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pipeline-origin-traceable-${{ github.run_id }}
           path: |
-            output/message.txt
-            output/message.txt.sig
-            output/runner-sbom.spdx.json
-            output/runner-sbom.spdx.json.sig
-            output/origin.json
-            output/origin.json.sig
-            output/lab-public-key.pem
-          if-no-files-found: error
+            delivery/message.enc
+            delivery/key.wrapped
           retention-days: 7
+          if-no-files-found: error
+
+  verify-protected-delivery:
+    name: Verify encrypted pipeline delivery
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.verify_encrypted_delivery
+    needs: generate-and-validate
+    environment: trusted-decryption
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+          disable-telemetry: true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Download encrypted pipeline delivery
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pipeline-origin-traceable-${{ github.run_id }}
+          path: delivery
+      - name: Install locked artifact cryptography
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/cis-crypto"
+          "$RUNNER_TEMP/cis-crypto/bin/python" -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/cryptography.lock
+      - name: Reopen pipeline delivery in trusted-decryption
+        env:
+          PRIVATE_KEY_PEM: ${{ secrets.ARTIFACT_DECRYPTION_PRIVATE_KEY_PEM }}
+        run: |
+          "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py open-files --directory delivery --files-to "$RUNNER_TEMP/opened" \
+            --file message.txt --file message.txt.sig --file runner-sbom.spdx.json \
+          --file runner-sbom.spdx.json.sig --file origin.json --file origin.json.sig --file lab-public-key.pem
+      - name: Verify original signatures, digests and SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/opened"
+          for file in message.txt runner-sbom.spdx.json origin.json; do
+            openssl dgst -sha256 -verify lab-public-key.pem -signature "$file.sig" "$file"
+          done
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" \
+            --arg message "$(sha256sum message.txt | cut -d' ' -f1)" \
+            --arg sbom "$(sha256sum runner-sbom.spdx.json | cut -d' ' -f1)" \
+            '.repository == $repo and .commit_sha == $sha and .run_id == $run and .artifact.sha256 == $message and .sbom.sha256 == $sbom' origin.json
+          jq -e '(.spdxVersion | startswith("SPDX-")) and (.packages | length > 0)' runner-sbom.spdx.json

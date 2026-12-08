@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/app-build.yml'
       - 'scripts/build-artifacts.sh'
+      - 'scripts/artifact-crypto.py'
+      - 'ci/cryptography.lock'
       - 'scripts/verify-build-attestations.sh'
       - 'scripts/monitor-build.sh'
       - 'scripts/dependency-*.py'
@@ -19,6 +21,10 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
     inputs:
+      verify_encrypted_delivery:
+        description: Verify decrypted application output in trusted-decryption
+        type: boolean
+        default: false
       release_tag:
         description: Existing vMAJOR.MINOR.PATCH tag pointing to this main commit
         type: string
@@ -105,13 +111,13 @@ jobs:
             printf '```\n'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Publish verified build outputs
+      - name: Hand off verified build outputs to CI consumers
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cis-lab-build
           path: replicas/cis-lab-build-a/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   attest:
     name: Sign and verify build outputs and SBOM
@@ -131,6 +137,8 @@ jobs:
           allowed-endpoints: >-
             github.com:443
             api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
             fulcio.sigstore.dev:443
             rekor.sigstore.dev:443
             tuf-repo-cdn.sigstore.dev:443
@@ -165,13 +173,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/verify-build-attestations.sh dist
-      - name: Keep verification inputs with this run
+      - name: Install locked artifact cryptography
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/cis-crypto"
+          "$RUNNER_TEMP/cis-crypto/bin/python" -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/cryptography.lock
+      - name: Encrypt signed build outputs
+        env:
+          RECIPIENT_PUBLIC_KEY: ${{ vars.ARTIFACT_RECIPIENT_PUBLIC_KEY_PEM }}
+        run: |
+          "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py seal-files --directory delivery --files-from dist \
+            --file build.info --file cis-lab.tar --file cis-lab.cdx.json
+      - name: Attest encrypted release inputs
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: |
+            delivery/message.enc
+            delivery/key.wrapped
+      - name: Upload ciphertext only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cis-lab-attested-build
-          path: dist/
-          if-no-files-found: error
+          path: |
+            delivery/message.enc
+            delivery/key.wrapped
           retention-days: 7
+          if-no-files-found: error
+
 
   attest-work-proof:
     name: Verify OIDC signatures on work without releasing artifacts
@@ -190,6 +218,8 @@ jobs:
           allowed-endpoints: >-
             github.com:443
             api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
             fulcio.sigstore.dev:443
             rekor.sigstore.dev:443
             tuf-repo-cdn.sigstore.dev:443
@@ -221,13 +251,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/verify-build-attestations.sh dist --probe
-      - name: Retain signed proof inputs
+      - name: Install locked artifact cryptography
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/cis-crypto"
+          "$RUNNER_TEMP/cis-crypto/bin/python" -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/cryptography.lock
+      - name: Encrypt signed build outputs
+        env:
+          RECIPIENT_PUBLIC_KEY: ${{ vars.ARTIFACT_RECIPIENT_PUBLIC_KEY_PEM }}
+        run: |
+          "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py seal-files --directory delivery --files-from dist \
+            --file build.info --file cis-lab.tar --file cis-lab.cdx.json
+      - name: Upload ciphertext only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cis-lab-work-attestation-proof
-          path: dist/
-          if-no-files-found: error
+          path: |
+            delivery/message.enc
+            delivery/key.wrapped
           retention-days: 14
+          if-no-files-found: error
 
   deploy-lab:
     name: Verify and deploy to isolated lab
@@ -321,10 +364,61 @@ jobs:
           python3 scripts/dependency-submission.py dist/cis-lab.cdx.json > "$RUNNER_TEMP/cis-dependencies.json"
           gh api --method POST "repos/$GITHUB_REPOSITORY/dependency-graph/snapshots" --input "$RUNNER_TEMP/cis-dependencies.json"
 
+  verify-protected-delivery:
+    name: Verify encrypted application delivery
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      (inputs.verify_encrypted_delivery || inputs.release_tag != '')
+    needs: attest
+    environment: trusted-decryption
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+            tuf-repo-cdn.sigstore.dev:443
+            tuf-repo.github.com:443
+          disable-telemetry: true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Download encrypted application delivery
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cis-lab-attested-build
+          path: delivery
+      - name: Install locked artifact cryptography
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/cis-crypto"
+          "$RUNNER_TEMP/cis-crypto/bin/python" -m pip --isolated install \
+            --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/cryptography.lock
+      - name: Reopen application delivery in trusted-decryption
+        env:
+          PRIVATE_KEY_PEM: ${{ secrets.ARTIFACT_DECRYPTION_PRIVATE_KEY_PEM }}
+        run: |
+          "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py open-files --directory delivery --files-to "$RUNNER_TEMP/opened" \
+            --file build.info --file cis-lab.tar --file cis-lab.cdx.json
+      - name: Verify SHA-256, SBOM and attested original bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3.12 scripts/verify-build-outputs.py "$RUNNER_TEMP/opened" --commit "$GITHUB_SHA"
+          bash scripts/verify-build-attestations.sh "$RUNNER_TEMP/opened"
+
   release:
     name: Verify and publish attested release assets
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
-    needs: [attest, deploy-lab]
+    needs: [verify-protected-delivery, deploy-lab]
     environment: release-publishing
     timeout-minutes: 10
     runs-on: ubuntu-24.04
@@ -349,8 +443,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: cis-lab-attested-build
-          path: dist
-      - name: Verify exact tag and assets before publishing
+          path: delivery
+      - name: Verify exact tag and encrypted assets before publishing
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ENABLED: ${{ vars.CIS_RELEASE_ENABLED }}
@@ -362,7 +456,12 @@ jobs:
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git -c http.followRedirects=false fetch --no-tags origin "refs/tags/$RELEASE_TAG"
           test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
-          bash scripts/verify-build-attestations.sh dist
+          test "$(find delivery -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)" = $'key.wrapped\nmessage.enc'
+          for file in key.wrapped message.enc; do
+            gh attestation verify "delivery/$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/app-build.yml" \
+              --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
           find_release() {
             gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
               jq -sc --arg tag "$RELEASE_TAG" '[.[][] | select(.tag_name == $tag)] |
@@ -371,12 +470,12 @@ jobs:
           release=$(find_release)
           if [[ "$release" == null ]]; then
             gh release create "$RELEASE_TAG" --draft --verify-tag --generate-notes -- \
-              dist/build.info dist/cis-lab.tar dist/cis-lab.cdx.json
+              delivery/key.wrapped delivery/message.enc
             release=$(find_release)
           fi
-          jq -e '[.assets[].name] | sort == ["build.info","cis-lab.cdx.json","cis-lab.tar"]' <<< "$release"
-          for file in build.info cis-lab.tar cis-lab.cdx.json; do
-            expected="sha256:$(sha256sum "dist/$file" | cut -d' ' -f1)"
+          jq -e '[.assets[].name] | sort == ["key.wrapped","message.enc"]' <<< "$release"
+          for file in key.wrapped message.enc; do
+            expected="sha256:$(sha256sum "delivery/$file" | cut -d' ' -f1)"
             actual=$(jq -er --arg file "$file" '.assets[] | select(.name == $file) | .digest' <<< "$release")
             test "$actual" = "$expected"
           done
