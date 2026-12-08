@@ -6,6 +6,10 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then
     exit 2
 fi
 : "${GITHUB_REPOSITORY:?repository is required}" "${GITHUB_SHA:?commit is required}"
+[[ $GITHUB_REPOSITORY =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ && $GITHUB_SHA =~ ^[0-9a-f]{40}$ ]] || {
+    echo 'Expected a GitHub owner/repository and the full lowercase checkout SHA.' >&2
+    exit 2
+}
 destination=$1
 source_ref=refs/heads/main
 if [[ ${2:-} == --probe ]]; then

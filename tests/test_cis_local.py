@@ -6,6 +6,7 @@ import hashlib
 from importlib import import_module
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -185,6 +186,10 @@ class SourceFixtures(unittest.TestCase):
             with self.subTest(text=text), self.assertRaisesRegex(ValueError, "existing GitHub issue"):
                 tracker.verify_task(text, "owner/repo", issues)
 
+        for text in ("```md\nCloses #7\n```", "~~~\nCloses #7\n~~~", "<!--\nCloses #7\n-->"):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "existing GitHub issue"):
+                tracker.verify_task(text, "owner/repo", issues)
+
     def test_inventory_reconciles_forks_and_preserves_protected_or_pr_branches(self):
         owner = "nt542-r11-nhom17-cis-lab"
         name = f"{owner}/git-bench-lab-nhom17"
@@ -210,6 +215,38 @@ class SourceFixtures(unittest.TestCase):
             self.assertFalse(report["fork_count_matches_public_list"])
             self.assertEqual(report["inactive_public_repositories_for_review"], [name])
             self.assertEqual([row["name"] for row in report["branches"] if row["requires_owner_review"]], ["stale"])
+
+    def test_attestation_gate_checks_checkout_signer_and_rejects_tamper(self):
+        bash = os.environ.get("CIS_TEST_BASH") or (shutil.which("bash") if os.name != "nt" else None)
+        if not bash:
+            self.skipTest("Set CIS_TEST_BASH to Git Bash on Windows")
+        with TemporaryDirectory() as temp:
+            target = Path(temp)
+            for name in outputs.BUILD_FILES:
+                (target / name).write_bytes(b"fixture\n")
+            env = dict(os.environ, GITHUB_REPOSITORY="owner/lab", GITHUB_SHA=SHA, CIS_MOCK_PATH=target.as_posix())
+            command = r'''
+            gh() {
+                [[ $1 == attestation && $2 == verify ]] || return 1
+                local file=$3
+                shift 3
+                [[ $* == *"--repo owner/lab --signer-workflow owner/lab/.github/workflows/app-build.yml"* &&
+                   $* == *"--source-ref refs/heads/work --source-digest $GITHUB_SHA --deny-self-hosted-runners"* ]] || return 1
+                [[ $* != *--predicate-type* || $* == *"--predicate-type https://cyclonedx.org/bom" ]] || return 1
+                [[ $(cat "$file") == fixture ]]
+            }
+            export -f gh
+            bash scripts/verify-build-attestations.sh "$CIS_MOCK_PATH" --probe
+            '''
+            passed = subprocess.run([bash, "--noprofile", "--norc", "-c", command], cwd=ROOT, env=env,
+                                    text=True, capture_output=True)
+            self.assertEqual(passed.returncode, 0, passed.stderr)
+            self.assertIn("rejected tampered and wrong-ref inputs", passed.stdout)
+            env["GITHUB_SHA"] = "abc1234"
+            denied = subprocess.run([bash, "--noprofile", "--norc", "-c", command], cwd=ROOT, env=env,
+                                    text=True, capture_output=True)
+            self.assertEqual(denied.returncode, 2)
+            self.assertIn("full lowercase checkout SHA", denied.stderr)
 
 
 if __name__ == "__main__":

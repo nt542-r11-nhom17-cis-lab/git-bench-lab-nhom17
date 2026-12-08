@@ -79,10 +79,32 @@ def verify_pypi(wheel, name, version, publisher, verifier, offline):
         subprocess.run(args, check=True)  # nosec B603
 
 
-def check_wheels(directory, policy, verifier, offline=False, inventory=False):
+def verify_wheel_graph(metadata_by_package, expected):
+    from packaging.requirements import Requirement
+
+    direct = deps.python_pins("requirements.txt")
+    locked_edges = set(deps.python_dependency_edges(Path("requirements.lock"), direct))
+    wheel_edges = set()
+    for name, metadata in metadata_by_package.items():
+        for value in metadata.get_all("Requires-Dist", []):
+            requirement = Requirement(value)
+            if requirement.marker and not requirement.marker.evaluate({"extra": ""}):
+                continue
+            child = deps.normalize(requirement.name)
+            version = expected.get(child)
+            if requirement.url or version is None or version not in requirement.specifier:
+                raise ValueError(f"Resolved wheel dependency disagrees with the lock: {name} -> {child}")
+            wheel_edges.add((name, child))
+    if wheel_edges != locked_edges:
+        raise ValueError(f"Wheel and lock dependency edges differ: {sorted(wheel_edges ^ locked_edges)}")
+    return sorted(wheel_edges)
+
+
+def check_wheels(directory, policy, verifier, offline=False, inventory=False, check_graph=False):
     locked = deps.python_requirements("requirements.lock", require_hashes=True)
     expected = {name: version for name, (version, _) in locked.items()}
     seen = {}
+    metadata_by_package = {}
     records = []
     for wheel in sorted(directory.glob("*.whl")):
         metadata = wheel_metadata(wheel)
@@ -92,6 +114,7 @@ def check_wheels(directory, policy, verifier, offline=False, inventory=False):
         if hashlib.sha256(wheel.read_bytes()).hexdigest() not in locked[name][1]:
             raise ValueError(f"Wheel SHA-256 does not match the lock: {wheel.name}")
         seen[name] = metadata["Version"]
+        metadata_by_package[name] = metadata
         if verifier:
             publisher = policy["python"][name]["publisher"]
             verify_pypi(wheel, name, seen[name], publisher, verifier, offline)
@@ -110,6 +133,11 @@ def check_wheels(directory, policy, verifier, offline=False, inventory=False):
             records.append(wheel_supplier_evidence(wheel, name, seen[name], policy["python"][name]["publisher"], verifier))
     if expected != seen:
         raise ValueError(f"Missing PyPI wheels: {sorted(expected.keys() - seen.keys())}")
+    if check_graph:
+        edges = verify_wheel_graph(metadata_by_package, expected)
+        print(f"Verified {len(edges)} runtime dependency edges against hashed wheel metadata.")
+        for record in records:
+            record["wheel_requires_dist_verified"] = [child for parent, child in edges if parent == record["name"]]
     return records
 
 
@@ -136,17 +164,20 @@ if __name__ == "__main__":
     parser.add_argument("--attestations-tool", type=Path)
     parser.add_argument("--offline-trust-root", action="store_true",
                         help="Verify with Sigstore's bundled trusted root")
+    parser.add_argument("--check-wheel-graph", action="store_true", help="Compare active wheel dependencies with the Python lock graph")
     parser.add_argument("--supplier-evidence", type=Path, help="Record embedded SBOM candidates and registry evidence")
     args = parser.parse_args()
     if args.attestations_tool and not args.python_wheels:
         parser.error("--attestations-tool requires --python-wheels")
+    if args.check_wheel_graph and not args.python_wheels:
+        parser.error("--check-wheel-graph requires --python-wheels")
     if args.supplier_evidence and args.python_wheels and not args.attestations_tool:
         parser.error("PyPI evidence requires --attestations-tool")
     approved = deps.read_json(deps.POLICY)
     list(deps.inventory(approved))
     if args.python_wheels:
         records = check_wheels(args.python_wheels, approved, args.attestations_tool, args.offline_trust_root,
-                               args.supplier_evidence is not None)
+                               args.supplier_evidence is not None, args.check_wheel_graph)
     else:
         records = check_npm(args.npm_root, approved, args.supplier_evidence is not None)
     if args.supplier_evidence:

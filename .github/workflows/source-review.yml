@@ -31,10 +31,14 @@ jobs:
       - name: Install the locked Bandit environment
         run: |
           python -m venv "$RUNNER_TEMP/bandit"
-          "$RUNNER_TEMP/bandit/bin/pip" --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/bandit.lock
+          "$RUNNER_TEMP/bandit/bin/pip" --isolated install --index-url https://pypi.org/simple --only-binary=:all: --require-hashes -r ci/bandit.lock -r ci/cryptography.lock
       - name: Verify CI dependency pins and allowlist
         run: |
           "$RUNNER_TEMP/bandit/bin/python" scripts/check-build-policy.py
+      - name: Verify offline CIS fixtures
+        run: |
+          "$RUNNER_TEMP/bandit/bin/python" -m unittest discover -s tests -v
+          node tests/verify-npm-signatures-fixture.mjs
       - name: Run Bandit
         run: |
           "$RUNNER_TEMP/bandit/bin/bandit" -r . --exclude ./.git

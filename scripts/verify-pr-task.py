@@ -13,6 +13,7 @@ REFERENCE = re.compile(
     r"(?=[ \t.,\r]|$)",
     re.IGNORECASE | re.MULTILINE,
 )
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
 
 def fetch_issue(repo, number):
@@ -21,10 +22,22 @@ def fetch_issue(repo, number):
     return json.loads(output)
 
 
+def task_lines(body):
+    fence = None
+    for line in re.sub(r"<!--.*?(?:-->|\Z)", "", body, flags=re.DOTALL).splitlines():
+        marker = FENCE.fullmatch(line)
+        if marker and not fence:
+            fence = marker[1]
+        elif marker and marker[1].startswith(fence) and not marker[2].strip():
+            fence = None
+        elif not fence:
+            yield line
+
+
 def verify_task(body, repository, fetch=fetch_issue):
     if not re.fullmatch(REPOSITORY, repository):
         raise ValueError("Expected a GitHub owner/repository")
-    for match in REFERENCE.finditer(body):
+    for match in REFERENCE.finditer("\n".join(task_lines(body))):
         repo = match["repo"] or repository
         number = int(match["number"] or match["local"])
         try:
