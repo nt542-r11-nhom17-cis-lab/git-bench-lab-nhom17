@@ -141,6 +141,25 @@ class BuildFixtures(unittest.TestCase):
         allowed = redirect.redirect_request(request, None, 302, "Found", {}, "https://pypi.org/pypi/fixture/1.0/json")
         self.assertEqual(allowed.full_url, "https://pypi.org/pypi/fixture/1.0/json")
 
+    def test_ci_license_report_does_not_approve_unknown_license_or_accept_unlocked_bytes(self):
+        lock = self.root / "ci" / "tool.lock"
+        lock.parent.mkdir()
+        wheel_dir = self.dist / "tool"
+        wheel_dir.mkdir()
+        wheel = wheel_dir / "fixture-1.0-py3-none-any.whl"
+        with ZipFile(wheel, "w") as archive:
+            archive.writestr("fixture-1.0.dist-info/METADATA", "Name: fixture\nVersion: 1.0\nLicense-Expression: GPL-3.0-only\n")
+        digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+        lock.write_text(f"fixture==1.0 --hash=sha256:{digest}\n", encoding="utf-8")
+        log = io.StringIO()
+        with chdir(self.root), redirect_stdout(log):
+            self.assertEqual(artifacts.review_ci_wheel_licenses(self.dist, ["MIT"]), (1, 1))
+        self.assertIn("GPL-3.0-only (requires license review)", log.getvalue())
+        with ZipFile(wheel, "a") as archive:
+            archive.writestr("fixture.py", "# changed fixture")
+        with chdir(self.root), self.assertRaisesRegex(ValueError, "SHA-256 does not match"):
+            artifacts.review_ci_wheel_licenses(self.dist, ["MIT"])
+
     def test_verifies_wheel_hash_even_when_metadata_matches(self):
         policy = {"python": {"fixture": {"version": "1.0"}}, "allowed_licenses": ["MIT"]}
         wheel = self.dist / "fixture-1.0-py3-none-any.whl"
