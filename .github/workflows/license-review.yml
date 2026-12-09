@@ -37,6 +37,25 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Record runtime versions used by License Review
+        shell: bash
+        run: |
+          for tool in bash git python3.12 node npm; do
+            path="$(command -v "$tool")"
+            version="$("$path" --version)"
+            printf '%s %s %s\n' "$tool" "$path" "${version%%$'\n'*}"
+            sha256sum "$path"
+          done
+          python3.12 -m pip --version
+          for package in bash git python3.12 python3-pip; do
+            if dpkg-query -W -f='${Package} ${Version}\n' "$package" 2>/dev/null; then
+              copyright="/usr/share/doc/$package/copyright"
+              if [[ -r "$copyright" ]]; then
+                sha256sum "$copyright"
+              fi
+            fi
+          done
+
       - name: Download only verified wheels
         run: |
           python3.12 -m pip --isolated download --index-url https://pypi.org/simple \

@@ -1,0 +1,309 @@
+{
+  "decision_date": "2026-12-09",
+  "authority": "lab Owner approval in the audit conversation",
+  "scope": "CI of this lab only",
+  "recheck_on": [
+    "version change",
+    "wheel filename or sha256 change",
+    "inclusion in a release artifact"
+  ],
+  "package_versions": 8,
+  "lock_entries_covered": 13,
+  "decisions": [
+    {
+      "name": "boolean-py",
+      "version": "5.0",
+      "wheel": "boolean_py-5.0-py3-none-any.whl",
+      "wheel_sha256": "ef28a70bd43115208441b53a045d1549e2f0ec6e3d08a9d142cbc41c1938e8d9",
+      "locks": [
+        "ci/pip-audit.lock"
+      ],
+      "url": "https://pypi.org/project/boolean-py/5.0/",
+      "license_files": {
+        "boolean_py-5.0.dist-info/licenses/LICENSE.txt": {
+          "sha256": "5ea0cdf8cfc824b446cccf597ff6518c3607a659e9804bc75f1261f9c6ac4ada",
+          "lines": 19
+        }
+      },
+      "observed_files": [
+        {
+          "file": "boolean_py-5.0.dist-info/licenses/LICENSE.txt",
+          "sha256": "5ea0cdf8cfc824b446cccf597ff6518c3607a659e9804bc75f1261f9c6ac4ada",
+          "first_line": "Copyright (c) Sebastian Kraemer, basti.kr@gmail.com and others"
+        }
+      ],
+      "compiled_components": [],
+      "metadata_path": "boolean_py-5.0.dist-info/METADATA",
+      "observed_license_expression": null,
+      "legacy_license_header": "BSD-2-Clause",
+      "selected_license": "BSD-2-Clause",
+      "obligations": "Nếu phân phối, giữ bản quyền, các điều kiện và tuyên bố miễn bảo đảm. Với bản nhị phân, chuyển tiếp các thông tin này trong tài liệu hoặc vật liệu phân phối.",
+      "license_terms_url": "https://spdx.org/licenses/BSD-2-Clause.html"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "wheel": "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "wheel_sha256": "c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf",
+      "locks": [
+        "ci/cryptography.lock",
+        "ci/pypi-attestations.lock"
+      ],
+      "url": "https://pypi.org/project/cffi/2.1.1/",
+      "license_files": {
+        "cffi-2.1.1.dist-info/licenses/LICENSE": {
+          "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63",
+          "lines": 18
+        }
+      },
+      "observed_files": [
+        {
+          "file": "cffi-2.1.1.dist-info/licenses/LICENSE",
+          "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63",
+          "first_line": "Except when otherwise stated (look for LICENSE files in directories or"
+        }
+      ],
+      "compiled_components": [
+        "_cffi_backend.cpython-312-x86_64-linux-gnu.so"
+      ],
+      "metadata_path": "cffi-2.1.1.dist-info/METADATA",
+      "observed_license_expression": "MIT-0",
+      "legacy_license_header": "",
+      "selected_license": "MIT-0",
+      "obligations": "Lưu giấy phép MIT-0 của CFFI. Với libffi liên kết tĩnh, giữ riêng thông báo bản quyền và cấp phép khi sao chép hoặc phân phối phần đáng kể của libffi.",
+      "license_terms_url": "https://spdx.org/licenses/MIT-0.html",
+      "components": [
+        {
+          "component": "CFFI wrapper and backend",
+          "terms": "MIT-0",
+          "source": "https://pypi.org/project/cffi/2.1.1/"
+        },
+        {
+          "component": "libffi 3.4.6, linked statically",
+          "terms": "MIT-style with separate copyright and permission notice",
+          "source": "https://github.com/libffi/libffi/blob/v3.4.6/LICENSE",
+          "license_sha256": "67894089811f93fca47a76f85e017da6f8582d4ba0905963c6e0f1ad6df7a195",
+          "native_evidence": "cffi-native-evidence.json"
+        }
+      ]
+    },
+    {
+      "name": "defusedxml",
+      "version": "0.7.1",
+      "wheel": "defusedxml-0.7.1-py2.py3-none-any.whl",
+      "wheel_sha256": "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61",
+      "locks": [
+        "ci/pip-audit.lock"
+      ],
+      "url": "https://pypi.org/project/defusedxml/0.7.1/",
+      "license_files": {
+        "defusedxml-0.7.1.dist-info/LICENSE": {
+          "sha256": "b80ce9da8c42a1f91079627fbbe2bf27210ae108a0ffe5f077d5b08e076c24c8",
+          "lines": 40
+        }
+      },
+      "observed_files": [
+        {
+          "file": "defusedxml-0.7.1.dist-info/LICENSE",
+          "sha256": "b80ce9da8c42a1f91079627fbbe2bf27210ae108a0ffe5f077d5b08e076c24c8",
+          "first_line": "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2"
+        }
+      ],
+      "compiled_components": [],
+      "metadata_path": "defusedxml-0.7.1.dist-info/METADATA",
+      "observed_license_expression": null,
+      "legacy_license_header": "PSFL",
+      "selected_license": "PSF-2.0",
+      "obligations": "Giữ thỏa thuận giấy phép và thông báo bản quyền PSF. Nếu phân phối bản phái sinh, kèm bản tóm tắt các thay đổi.",
+      "license_terms_url": "https://spdx.org/licenses/PSF-2.0.html"
+    },
+    {
+      "name": "dnspython",
+      "version": "2.9.2",
+      "wheel": "dnspython-2.9.2-py3-none-any.whl",
+      "wheel_sha256": "af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8",
+      "locks": [
+        "ci/pypi-attestations.lock"
+      ],
+      "url": "https://pypi.org/project/dnspython/2.9.2/",
+      "license_files": {
+        "dnspython-2.9.2.dist-info/licenses/LICENSE": {
+          "sha256": "c3ea3ff5654b329c19d3bc5f7481af623c3dded4a6145585499f843ad3d741cd",
+          "lines": 27
+        }
+      },
+      "observed_files": [
+        {
+          "file": "dnspython-2.9.2.dist-info/licenses/LICENSE",
+          "sha256": "c3ea3ff5654b329c19d3bc5f7481af623c3dded4a6145585499f843ad3d741cd",
+          "first_line": "ISC License"
+        }
+      ],
+      "compiled_components": [],
+      "metadata_path": "dnspython-2.9.2.dist-info/METADATA",
+      "observed_license_expression": "ISC",
+      "legacy_license_header": "",
+      "selected_license": "ISC",
+      "obligations": "Giữ thông báo bản quyền và thông báo cấp phép trong mọi bản sao.",
+      "license_terms_url": "https://spdx.org/licenses/ISC.html"
+    },
+    {
+      "name": "email-validator",
+      "version": "2.4.0",
+      "wheel": "email_validator-2.4.0-py3-none-any.whl",
+      "wheel_sha256": "4454e41c4e1c6b6caee34a1dc71d5e736791562be8fd179b02e298f796522684",
+      "locks": [
+        "ci/pypi-attestations.lock"
+      ],
+      "url": "https://pypi.org/project/email-validator/2.4.0/",
+      "license_files": {
+        "email_validator-2.4.0.dist-info/licenses/LICENSE": {
+          "sha256": "672179752e109134a3fb2bdd0780b29fdb7a03974f0f586a13aead5129562d4c",
+          "lines": 23
+        }
+      },
+      "observed_files": [
+        {
+          "file": "email_validator-2.4.0.dist-info/licenses/LICENSE",
+          "sha256": "672179752e109134a3fb2bdd0780b29fdb7a03974f0f586a13aead5129562d4c",
+          "first_line": "This is free and unencumbered software released into the public"
+        }
+      ],
+      "compiled_components": [],
+      "metadata_path": "email_validator-2.4.0.dist-info/METADATA",
+      "observed_license_expression": null,
+      "legacy_license_header": "Unlicense",
+      "selected_license": "Unlicense",
+      "obligations": "Lưu tuyên bố Unlicense cùng bằng chứng wheel và chỉ dùng theo phạm vi CI đã duyệt. Rà lại trước mọi lần đưa gói vào đầu ra phát hành.",
+      "license_terms_url": "https://spdx.org/licenses/Unlicense.html"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "wheel": "packaging-26.4-py3-none-any.whl",
+      "wheel_sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+      "locks": [
+        "ci/pip-audit.lock",
+        "ci/pypi-attestations.lock"
+      ],
+      "url": "https://pypi.org/project/packaging/26.4/",
+      "license_files": {
+        "packaging-26.4.dist-info/licenses/LICENSE": {
+          "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+          "lines": 3
+        },
+        "packaging-26.4.dist-info/licenses/LICENSE.APACHE": {
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "lines": 150
+        },
+        "packaging-26.4.dist-info/licenses/LICENSE.BSD": {
+          "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+          "lines": 19
+        }
+      },
+      "observed_files": [
+        {
+          "file": "packaging-26.4.dist-info/licenses/LICENSE",
+          "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+          "first_line": "This software is made available under the terms of *either* of the licenses"
+        },
+        {
+          "file": "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "first_line": "Apache License"
+        },
+        {
+          "file": "packaging-26.4.dist-info/licenses/LICENSE.BSD",
+          "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+          "first_line": "Copyright (c) Donald Stufft and individual contributors."
+        }
+      ],
+      "compiled_components": [],
+      "metadata_path": "packaging-26.4.dist-info/METADATA",
+      "observed_license_expression": "Apache-2.0 OR BSD-2-Clause",
+      "legacy_license_header": "",
+      "selected_license": "Apache-2.0",
+      "obligations": "Dùng Apache-2.0 cho wheel đã duyệt. Nếu phân phối, kèm LICENSE, giữ các thông báo áp dụng, ghi rõ tệp đã sửa và chuyển tiếp NOTICE nếu upstream có.",
+      "license_terms_url": "https://www.apache.org/licenses/LICENSE-2.0",
+      "supplied_alternatives": [
+        "Apache-2.0",
+        "BSD-2-Clause"
+      ]
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.0",
+      "wheel": "pygments-2.21.0-py3-none-any.whl",
+      "wheel_sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "locks": [
+        "ci/bandit.lock",
+        "ci/pip-audit.lock",
+        "ci/pypi-attestations.lock"
+      ],
+      "url": "https://pypi.org/project/pygments/2.21.0/",
+      "license_files": {
+        "pygments-2.21.0.dist-info/licenses/LICENSE": {
+          "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17",
+          "lines": 21
+        }
+      },
+      "observed_files": [
+        {
+          "file": "pygments-2.21.0.dist-info/licenses/LICENSE",
+          "sha256": "a9d66f1d526df02e29dce73436d34e56e8632f46c275bbdffc70569e882f9f17",
+          "first_line": "Copyright (c) 2006-2022 by the respective authors (see AUTHORS file)."
+        }
+      ],
+      "compiled_components": [],
+      "metadata_path": "pygments-2.21.0.dist-info/METADATA",
+      "observed_license_expression": "BSD-2-Clause",
+      "legacy_license_header": "",
+      "selected_license": "BSD-2-Clause",
+      "obligations": "Nếu phân phối, giữ bản quyền, các điều kiện và tuyên bố miễn bảo đảm. Với bản nhị phân, chuyển tiếp các thông tin này trong tài liệu hoặc vật liệu phân phối.",
+      "license_terms_url": "https://spdx.org/licenses/BSD-2-Clause.html"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "wheel": "typing_extensions-4.16.0-py3-none-any.whl",
+      "wheel_sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "locks": [
+        "ci/pip-audit.lock",
+        "ci/pypi-attestations.lock"
+      ],
+      "url": "https://pypi.org/project/typing-extensions/4.16.0/",
+      "license_files": {
+        "typing_extensions-4.16.0.dist-info/licenses/LICENSE": {
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+          "lines": 225
+        }
+      },
+      "observed_files": [
+        {
+          "file": "typing_extensions-4.16.0.dist-info/licenses/LICENSE",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+          "first_line": "A. HISTORY OF THE SOFTWARE"
+        }
+      ],
+      "compiled_components": [],
+      "metadata_path": "typing_extensions-4.16.0.dist-info/METADATA",
+      "observed_license_expression": "PSF-2.0",
+      "legacy_license_header": "",
+      "selected_license": "PSF-2.0",
+      "obligations": "Giữ tệp LICENSE và thông báo PSF. Nếu phân phối bản phái sinh, kèm tóm tắt thay đổi. Giữ riêng điều khoản 0BSD theo phạm vi mã ví dụ trong tài liệu, như ghi trong LICENSE của wheel.",
+      "license_terms_url": "https://spdx.org/licenses/PSF-2.0.html",
+      "components": [
+        {
+          "component": "Python code",
+          "terms": "PSF-2.0",
+          "evidence": "Wheel LICENSE"
+        },
+        {
+          "component": "Examples, recipes and code in inherited Python documentation",
+          "terms": "PSF-2.0 OR 0BSD",
+          "evidence": "Separate documentation terms in wheel LICENSE"
+        }
+      ]
+    }
+  ]
+}

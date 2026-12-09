@@ -160,6 +160,37 @@ class BuildFixtures(unittest.TestCase):
         with chdir(self.root), self.assertRaisesRegex(ValueError, "SHA-256 does not match"):
             artifacts.review_ci_wheel_licenses(self.dist, ["MIT"])
 
+    def test_ci_license_approval_applies_only_to_the_exact_wheel(self):
+        lock = self.root / "ci" / "tool.lock"
+        lock.parent.mkdir()
+        wheel_dir = self.dist / "tool"
+        wheel_dir.mkdir()
+
+        def locked_wheel(version, extra=""):
+            wheel = wheel_dir / f"fixture-{version}-py3-none-any.whl"
+            with ZipFile(wheel, "w") as archive:
+                archive.writestr(f"fixture-{version}.dist-info/METADATA",
+                                 f"Name: fixture\nVersion: {version}\nLicense-Expression: MIT\n")
+                archive.writestr("fixture.py", extra)
+            digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+            lock.write_text(f"fixture=={version} --hash=sha256:{digest}\n", encoding="utf-8")
+            return wheel, digest
+
+        wheel, digest = locked_wheel("1.0")
+        approvals = {"fixture": {"version": "1.0", "filename": wheel.name, "sha256": digest, "license": "MIT"}}
+        with chdir(self.root), redirect_stdout(io.StringIO()):
+            self.assertEqual(artifacts.review_ci_wheel_licenses(self.dist, ["MIT"], approvals), (1, 0))
+            changed, _ = locked_wheel("1.0", "changed wheel")
+            with self.assertRaisesRegex(ValueError, "does not match the Owner-approved CI wheel"):
+                artifacts.review_ci_wheel_licenses(self.dist, ["MIT"], approvals)
+            changed.unlink()
+            locked_wheel("2.0")
+            with self.assertRaisesRegex(ValueError, "does not match the Owner-approved CI wheel"):
+                artifacts.review_ci_wheel_licenses(self.dist, ["MIT"], approvals)
+            (self.root / "requirements.txt").write_text("fixture==1.0\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "requires separate release review"):
+                artifacts.review_ci_wheel_licenses(self.dist, ["MIT"], approvals)
+
     def test_verifies_wheel_hash_even_when_metadata_matches(self):
         policy = {"python": {"fixture": {"version": "1.0"}}, "allowed_licenses": ["MIT"]}
         wheel = self.dist / "fixture-1.0-py3-none-any.whl"
