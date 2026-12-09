@@ -80,6 +80,8 @@ jobs:
     name: Verify reproducible build and SBOM
     needs: compile-and-package
     runs-on: ubuntu-24.04
+    outputs:
+      digests: ${{ steps.compare.outputs.digests }}
     timeout-minutes: 5
     steps:
       - name: Restrict outbound network
@@ -97,19 +99,26 @@ jobs:
           path: replicas
 
       - name: Compare build outputs byte for byte
+        id: compare
         shell: bash
         run: |
           set -euo pipefail
           for filename in build.info cis-lab.tar cis-lab.cdx.json; do
             cmp "replicas/cis-lab-build-a/$filename" "replicas/cis-lab-build-b/$filename"
           done
+          digests=$(cd replicas/cis-lab-build-a && sha256sum build.info cis-lab.tar cis-lab.cdx.json)
           {
             printf '## Reproducible application build\n\n'
             printf 'Two independent jobs produced identical outputs for commit %s.\n\n' "$GITHUB_SHA"
             printf '```text\n'
-            (cd replicas/cis-lab-build-a && sha256sum build.info cis-lab.tar cis-lab.cdx.json)
+            printf '%s\n' "$digests"
             printf '```\n'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          {
+            printf 'digests<<SHA256SUMS\n'
+            printf '%s\n' "$digests"
+            printf 'SHA256SUMS\n'
+          } >> "$GITHUB_OUTPUT"
 
       - name: Hand off verified build outputs to CI consumers
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -156,6 +165,13 @@ jobs:
         with:
           name: cis-lab-build
           path: dist
+      - name: Verify downloaded build digests
+        env:
+          EXPECTED_DIGESTS: ${{ needs.verify-reproducibility.outputs.digests }}
+        working-directory: dist
+        run: printf '%s\n' "$EXPECTED_DIGESTS" | sha256sum --check --strict
+      - name: Match the archive and SBOM with the pinned checkout before signing
+        run: python3 scripts/verify-build-outputs.py dist --commit "$GITHUB_SHA"
       - name: Sign provenance for each output
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
@@ -302,6 +318,11 @@ jobs:
         with:
           name: cis-lab-build
           path: dist
+      - name: Verify downloaded build digests
+        env:
+          EXPECTED_DIGESTS: ${{ needs.verify-reproducibility.outputs.digests }}
+        working-directory: dist
+        run: printf '%s\n' "$EXPECTED_DIGESTS" | sha256sum --check --strict
       - name: Verify manifest and compare two deployments
         shell: bash
         run: |
@@ -354,6 +375,11 @@ jobs:
         with:
           name: cis-lab-build
           path: dist
+      - name: Verify downloaded build digests
+        env:
+          EXPECTED_DIGESTS: ${{ needs.verify-reproducibility.outputs.digests }}
+        working-directory: dist
+        run: printf '%s\n' "$EXPECTED_DIGESTS" | sha256sum --check --strict
       - name: Submit locked npm and PyPI components and edges
         env:
           GH_TOKEN: ${{ github.token }}
