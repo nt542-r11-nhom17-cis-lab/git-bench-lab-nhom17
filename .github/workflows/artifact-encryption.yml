@@ -9,6 +9,8 @@ on:
       - .github/workflows/app-build.yml
       - .github/workflows/pipeline-io.yml
       - ci/cryptography.lock
+      - ci/tool-archives.tsv
+      - scripts/install-ci-tool.sh
       - scripts/artifact-crypto.py
 
 permissions:
@@ -31,12 +33,15 @@ jobs:
           egress-policy: block
           allowed-endpoints: >-
             github.com:443
+            release-assets.githubusercontent.com:443
             pypi.org:443
             files.pythonhosted.org:443
           disable-telemetry: true
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Install checksum-verified CPython
+        run: bash scripts/install-ci-tool.sh python
       - name: Verify round trip, wrong recipient and tamper detection
         run: |
           python3.12 -m venv "$RUNNER_TEMP/cis-crypto"
@@ -143,12 +148,15 @@ jobs:
           egress-policy: block
           allowed-endpoints: >-
             github.com:443
+            release-assets.githubusercontent.com:443
             pypi.org:443
             files.pythonhosted.org:443
           disable-telemetry: true
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Install checksum-verified CPython
+        run: bash scripts/install-ci-tool.sh python
       - name: Install verified cryptography packages
         run: |
           python3.12 -m venv "$RUNNER_TEMP/cis-crypto"
@@ -184,12 +192,15 @@ jobs:
           egress-policy: block
           allowed-endpoints: >-
             github.com:443
+            release-assets.githubusercontent.com:443
             pypi.org:443
             files.pythonhosted.org:443
           disable-telemetry: true
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Install checksum-verified CPython
+        run: bash scripts/install-ci-tool.sh python
       - name: Download encrypted artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:

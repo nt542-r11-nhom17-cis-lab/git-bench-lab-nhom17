@@ -31,6 +31,7 @@ jobs:
           egress-policy: block
           allowed-endpoints: >-
             github.com:443
+            release-assets.githubusercontent.com:443
             pypi.org:443
             registry.npmjs.org:443
           disable-telemetry: true
@@ -39,5 +40,7 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install checksum-verified CPython
+        run: bash scripts/install-ci-tool.sh python
       - name: Compare npm accounts and PyPI owner and maintainer roles
         run: python3 scripts/dependency-inventory.py --check-ownership

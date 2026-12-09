@@ -8,6 +8,8 @@ on:
     paths:
       - .github/workflows/repository-inventory.yml
       - scripts/repository-inventory.py
+      - ci/tool-archives.tsv
+      - scripts/install-ci-tool.sh
       - .github/public-repository-inventory.json
   workflow_dispatch:
 
@@ -30,12 +32,15 @@ jobs:
           egress-policy: block
           allowed-endpoints: >-
             github.com:443
+            release-assets.githubusercontent.com:443
             api.github.com:443
           disable-telemetry: true
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Install checksum-verified CPython
+        run: bash scripts/install-ci-tool.sh python
       - name: Collect inventory for this repository
         env:
           GH_TOKEN: ${{ github.token }}

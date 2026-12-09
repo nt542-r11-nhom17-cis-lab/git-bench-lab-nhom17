@@ -4,6 +4,8 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  schedule:
+    - cron: '23 4 * * 1'
 
 permissions:
   contents: read
@@ -97,24 +99,38 @@ jobs:
             release-assets.githubusercontent.com:443
             ghcr.io:443
             mirror.gcr.io:443
+            pkg-containers.githubusercontent.com:443
           disable-telemetry: true
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Install checksum-verified CPython
+        run: bash scripts/install-ci-tool.sh python
       - name: Install checksum-verified Trivy
         run: bash scripts/install-ci-tool.sh trivy
+
+      - name: Verify locked Trivy rule bundle
+        run: bash scripts/pin-trivy-checks.sh
 
       - name: Run Trivy Vulnerability, IaC & License Scanner (CIS 1.5.3 - 1.5.6)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           skip-setup-trivy: 'true'
           cache: 'false'
+          cache-dir: ${{ runner.temp }}/cis-trivy-cache
           scan-type: 'fs'
           scanners: 'vuln,misconfig,secret,license'
           scan-ref: '.'
           severity: 'HIGH,CRITICAL'
           exit-code: '1'
+
+      - name: Verify Trivy loaded the reviewed rules digest
+        run: |
+          expected=$(jq -er '.manifest' ci/trivy-checks.json)
+          jq -e --arg expected "$expected" '.Digest == $expected' \
+            "$RUNNER_TEMP/cis-trivy-cache/policy/metadata.json" >/dev/null
+          printf 'Trivy loaded verified rule bundle %s\n' "$expected"
 
       - name: Scan installed Ubuntu licenses and downloaded action notices
         shell: bash

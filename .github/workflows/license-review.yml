@@ -28,6 +28,7 @@ jobs:
           egress-policy: block
           allowed-endpoints: >-
             github.com:443
+            release-assets.githubusercontent.com:443
             pypi.org:443
             files.pythonhosted.org:443
             registry.npmjs.org:443
@@ -38,6 +39,8 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install checksum-verified CPython
+        run: bash scripts/install-ci-tool.sh python
       - name: Install checksum-verified Node.js and npm
         run: bash scripts/install-ci-tool.sh node
 
