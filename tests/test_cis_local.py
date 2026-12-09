@@ -32,9 +32,50 @@ outputs = import_module("verify-build-outputs")
 tracker = import_module("verify-pr-task")
 inventory = import_module("repository-inventory")
 crypto = import_module("artifact-crypto")
+ci_licenses = import_module("ci-license-evidence")
 SHA = "1" * 40
 CONFIGS = ["database_config.py", "package.json", "package-lock.json", "requirements.txt", "requirements.lock"]
 FIXTURE_INPUTS = [*CONFIGS, deploy.MANIFEST, str(deps.POLICY)]
+
+
+class CILicenseEvidenceTests(unittest.TestCase):
+    def test_scan_reports_detected_licenses_and_missing_coverage(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            system = root / "system"
+            actions = root / "actions"
+            evidence = root / "evidence"
+            status = system / "var/lib/dpkg/status"
+            status.parent.mkdir(parents=True)
+            status.write_text("Package: bash\nStatus: install ok installed\n\n"
+                              "Package: git\nStatus: hold ok installed\n\n"
+                              "Package: removed\nStatus: deinstall ok config-files\n", encoding="utf-8")
+            (system / "etc").mkdir()
+            (system / "etc/os-release").write_text("ID=ubuntu\n", encoding="utf-8")
+            copyright_file = system / "usr/share/doc/bash/copyright"
+            copyright_file.parent.mkdir(parents=True)
+            copyright_file.write_text("GPL-3.0-or-later", encoding="utf-8")
+            (actions / "vendor").mkdir(parents=True)
+            (actions / "vendor/LICENSE").write_text("MIT", encoding="utf-8")
+
+            inputs = ci_licenses.stage_inputs(evidence, system, actions)
+            self.assertEqual(inputs["installed_package_names"], ["bash", "git"])
+            self.assertEqual(inputs["copyright_copied_for"], ["bash"])
+            self.assertEqual(inputs["action_notice_files"], ["vendor/LICENSE"])
+            ubuntu = {"Results": [{"Packages": [{"Name": "bash"}, {"Name": "git"}],
+                                   "Licenses": [{"PkgName": "bash", "Name": "GPL-3.0-or-later"}]}]}
+            (evidence / "ubuntu-licenses.json").write_text(json.dumps(ubuntu), encoding="utf-8")
+            action_scan = evidence / "action-notices.json"
+            action_scan.write_text('{"Results":[]}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "did not report"):
+                ci_licenses.collect_report(evidence)
+            notice = {"Results": [{"Licenses": [{"FilePath": "actions/vendor/LICENSE", "Name": "MIT"}]}]}
+            action_scan.write_text(json.dumps(notice), encoding="utf-8")
+            summary, licenses, notices = ci_licenses.collect_report(evidence)
+            self.assertEqual(summary["ubuntu_packages_without_license_findings"], ["git"])
+            self.assertEqual(summary["action_notice_files_without_findings"], [])
+            self.assertEqual(licenses, {"bash": {"GPL-3.0-or-later"}})
+            self.assertEqual(notices[0]["license"], "MIT")
 
 
 class BuildFixtures(unittest.TestCase):

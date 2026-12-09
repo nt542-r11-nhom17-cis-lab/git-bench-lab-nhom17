@@ -20,3 +20,7 @@ Owner của lab đã duyệt ngày 2026-12-09 qua cuộc trao đổi bàn giao. 
 - **cffi 2.1.1.** Wheel chứa extension ELF có ký hiệu cffistatic_ffi_call và các ký hiệu libffi được định nghĩa trong binary. Recipe của phiên bản này ghim libffi 3.4.6. Giấy phép dự án CFFI là MIT-0. Với libffi, giữ thông báo bản quyền và thông báo cấp phép riêng theo văn bản MIT-style của libffi 3.4.6. Các thư viện hệ điều hành liên kết động được ghi riêng. [Recipe build](https://github.com/python-cffi/cffi/blob/v2.1.1/.github/workflows/ci.yaml) · [LICENSE libffi](https://github.com/libffi/libffi/blob/v3.4.6/LICENSE) · [Bằng chứng ELF](evidence/ci-wheel-license-approvals/cffi-native-evidence.json)
 - **typing-extensions 4.16.0.** Hồ sơ giữ tệp LICENSE trong wheel và phân biệt PSF-2.0 cho code với điều khoản của ví dụ tài liệu Python. [Wheel](https://pypi.org/project/typing-extensions/4.16.0/#files)
 - **packaging 26.4.** Hồ sơ giữ SHA-256 của cả LICENSE.APACHE và LICENSE.BSD. Quyết định Owner ghi rõ nhánh Apache-2.0. [Wheel](https://pypi.org/project/packaging/26.4/#files)
+
+## Phạm vi quét bổ sung cho 1.5.6
+
+Job Trivy Security Scanner chụp cơ sở dpkg và các tệp copyright đã cài, rồi chạy phép quét license-only trên cây tạm. Job cũng quét các tệp LICENSE và NOTICE trong cây action đã tải xuống của chính job. Báo cáo lưu số gói được phát hiện, số gói có kết quả license và danh sách còn thiếu. Quét tệp notice hỗ trợ bằng chứng nhưng cần SBOM hoặc danh mục thành phần để kiểm đầy đủ package nằm trong bundle JavaScript.

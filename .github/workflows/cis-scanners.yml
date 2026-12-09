@@ -110,3 +110,14 @@ jobs:
           scan-ref: '.'
           severity: 'HIGH,CRITICAL'
           exit-code: '1'
+
+      - name: Scan installed Ubuntu licenses and downloaded action notices
+        shell: bash
+        run: |
+          evidence="$RUNNER_TEMP/cis-license-evidence"
+          python3 scripts/ci-license-evidence.py stage "$evidence"
+          trivy rootfs --scanners license --offline-scan --list-all-pkgs \
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --format json --exit-code 0 --output "$evidence/ubuntu-licenses.json" "$evidence/ubuntu"
+          trivy fs --scanners license --license-full --offline-scan \
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL --format json --exit-code 0 --output "$evidence/action-notices.json" "$evidence/notices"
+          python3 scripts/ci-license-evidence.py report "$evidence"
