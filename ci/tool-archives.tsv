@@ -1,0 +1,4 @@
+# tool	version	url	sha256	strip-components	executable
+grype	0.118.0	https://github.com/anchore/grype/releases/download/v0.118.0/grype_0.118.0_linux_amd64.tar.gz	1d444c5e7360471815f7158f71935fcecc68a3c417d85c7344f770854300bba2	0	grype
+node	24.22.3	https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz	4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb	1	bin/node
+trivy	0.70.0	https://github.com/aquasecurity/trivy/releases/download/v0.70.0/trivy_0.70.0_Linux-64bit.tar.gz	8b4376d5d6befe5c24d503f10ff136d9e0c49f9127a4279fd110b727929a5aa9	0	trivy

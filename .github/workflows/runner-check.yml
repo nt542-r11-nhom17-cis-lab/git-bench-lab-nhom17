@@ -3,13 +3,19 @@ name: CIS - Runner Check
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/runner-check.yml"]
+    paths:
+      - .github/workflows/runner-check.yml
+      - scripts/install-ci-tool.sh
+      - ci/tool-archives.tsv
   schedule:
     - cron: "31 3 * * 1"
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: [".github/workflows/runner-check.yml"]
+    paths:
+      - .github/workflows/runner-check.yml
+      - scripts/install-ci-tool.sh
+      - ci/tool-archives.tsv
 
 permissions:
   contents: read
@@ -118,6 +124,11 @@ jobs:
             toolbox-data.anchore.io:443
           disable-telemetry: true
 
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install checksum-verified Grype
+        run: bash scripts/install-ci-tool.sh grype
       - name: Collect installed Ubuntu package inventory
         run: |
           mkdir -p runner-root/etc runner-root/var/lib/dpkg
@@ -128,9 +139,14 @@ jobs:
           dpkg-query -W | wc -l
 
       - name: Scan Ubuntu packages for vulnerabilities
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
-        with:
-          path: runner-root
-          output-format: table
-          fail-build: false
-          cache-db: false
+        env:
+          GRYPE_CHECK_FOR_APP_UPDATE: 'false'
+        run: |
+          set -euo pipefail
+          status=0
+          grype dir:runner-root --output table --fail-on medium -v || status=$?
+          case "$status" in
+            0) ;;
+            2) echo "::warning::Grype found runner packages with vulnerabilities at medium severity or higher." ;;
+            *) exit "$status" ;;
+          esac
