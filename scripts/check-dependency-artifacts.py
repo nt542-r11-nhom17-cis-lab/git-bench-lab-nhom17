@@ -1,4 +1,4 @@
-"""Verify the exact wheel and npm package artifacts from the application locks."""
+"""Verify locked application artifacts and inventory CI wheel licenses."""
 
 import argparse
 import hashlib
@@ -100,45 +100,75 @@ def verify_wheel_graph(metadata_by_package, expected):
     return sorted(wheel_edges)
 
 
-def check_wheels(directory, policy, verifier, offline=False, inventory=False, check_graph=False):
-    locked = deps.python_requirements("requirements.lock", require_hashes=True)
-    expected = {name: version for name, (version, _) in locked.items()}
-    seen = {}
-    metadata_by_package = {}
-    records = []
+def verify_locked_wheels(directory, lock):
+    expected = deps.python_requirements(lock, require_hashes=True)
+    seen = set()
     for wheel in sorted(directory.glob("*.whl")):
         metadata = wheel_metadata(wheel)
         name = deps.normalize(metadata["Name"])
-        if name in seen or expected.get(name) != metadata["Version"]:
+        version = metadata["Version"]
+        if name in seen or name not in expected or expected[name][0] != version:
             raise ValueError(f"Unexpected or duplicate wheel {wheel.name}")
-        if hashlib.sha256(wheel.read_bytes()).hexdigest() not in locked[name][1]:
+        if hashlib.sha256(wheel.read_bytes()).hexdigest() not in expected[name][1]:
             raise ValueError(f"Wheel SHA-256 does not match the lock: {wheel.name}")
-        seen[name] = metadata["Version"]
+        seen.add(name)
+        yield wheel, name, version, metadata
+    if expected.keys() != seen:
+        raise ValueError(f"Missing PyPI wheels: {sorted(expected.keys() - seen)}")
+
+
+def wheel_license(metadata):
+    license_id = metadata.get("License-Expression") or metadata.get("License", "").strip()
+    if not license_id:
+        classifiers = [
+            classifier.rsplit(" :: ", 1)[-1]
+            for classifier in metadata.get_all("Classifier", [])
+            if classifier.startswith("License :: OSI Approved :: ")
+        ]
+        if len(classifiers) == 1:
+            license_id = LEGACY_LICENSES.get(classifiers[0])
+    return license_id
+
+
+def check_wheels(directory, policy, verifier, offline=False, inventory=False, check_graph=False):
+    seen = {}
+    metadata_by_package = {}
+    records = []
+    for wheel, name, version, metadata in verify_locked_wheels(directory, "requirements.lock"):
+        seen[name] = version
         metadata_by_package[name] = metadata
         if verifier:
             publisher = policy["python"][name]["publisher"]
-            verify_pypi(wheel, name, seen[name], publisher, verifier, offline)
+            verify_pypi(wheel, name, version, publisher, verifier, offline)
         else:
-            license_id = metadata.get("License-Expression") or metadata.get("License", "").strip()
-            if not license_id:
-                classifiers = [
-                    classifier.rsplit(" :: ", 1)[-1]
-                    for classifier in metadata.get_all("Classifier", [])
-                    if classifier.startswith("License :: OSI Approved :: ")
-                ]
-                if len(classifiers) == 1:
-                    license_id = LEGACY_LICENSES.get(classifiers[0])
-            require_license(f"pypi/{name}", license_id, policy["allowed_licenses"])
+            require_license(f"pypi/{name}", wheel_license(metadata), policy["allowed_licenses"])
         if inventory:
-            records.append(wheel_supplier_evidence(wheel, name, seen[name], policy["python"][name]["publisher"], verifier))
-    if expected != seen:
-        raise ValueError(f"Missing PyPI wheels: {sorted(expected.keys() - seen.keys())}")
+            records.append(wheel_supplier_evidence(wheel, name, version, policy["python"][name]["publisher"], verifier))
     if check_graph:
-        edges = verify_wheel_graph(metadata_by_package, expected)
+        edges = verify_wheel_graph(metadata_by_package, seen)
         print(f"Verified {len(edges)} runtime dependency edges against hashed wheel metadata.")
         for record in records:
             record["wheel_requires_dist_verified"] = [child for parent, child in edges if parent == record["name"]]
     return records
+
+
+def review_ci_wheel_licenses(directory, allowed):
+    locks = sorted(Path("ci").glob("*.lock"))
+    if not locks:
+        raise ValueError("No CI wheel locks found")
+    total = 0
+    review = 0
+    for lock in locks:
+        for _, name, version, metadata in verify_locked_wheels(directory / lock.stem, lock):
+            declared = wheel_license(metadata)
+            result = "matches allowlist" if declared in allowed else "requires license review"
+            # Fold legacy license text into a single log line.
+            license_label = " ".join(str(declared or "undeclared").split())[:160]
+            print(f"{lock.name}: {name}=={version}: {license_label} ({result})")
+            total += 1
+            review += declared not in allowed
+    print(f"CI wheel license inventory: {total} locked entries scanned, {review} require review.")
+    return total, review
 
 
 def check_npm(directory, policy, inventory=False):
@@ -161,12 +191,15 @@ if __name__ == "__main__":
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--python-wheels", type=Path)
     inputs.add_argument("--npm-root", type=Path)
+    inputs.add_argument("--ci-wheel-root", type=Path, help="Report license implications for each hashed CI wheel")
     parser.add_argument("--attestations-tool", type=Path)
     parser.add_argument("--offline-trust-root", action="store_true",
                         help="Verify with Sigstore's bundled trusted root")
     parser.add_argument("--check-wheel-graph", action="store_true", help="Compare active wheel dependencies with the Python lock graph")
     parser.add_argument("--supplier-evidence", type=Path, help="Record embedded SBOM candidates and registry evidence")
     args = parser.parse_args()
+    if args.ci_wheel_root and args.supplier_evidence:
+        parser.error("--supplier-evidence is only supported for application dependencies")
     if args.attestations_tool and not args.python_wheels:
         parser.error("--attestations-tool requires --python-wheels")
     if args.check_wheel_graph and not args.python_wheels:
@@ -174,6 +207,9 @@ if __name__ == "__main__":
     if args.supplier_evidence and args.python_wheels and not args.attestations_tool:
         parser.error("PyPI evidence requires --attestations-tool")
     approved = deps.read_json(deps.POLICY)
+    if args.ci_wheel_root:
+        review_ci_wheel_licenses(args.ci_wheel_root, approved["allowed_licenses"])
+        raise SystemExit(0)
     list(deps.inventory(approved))
     if args.python_wheels:
         records = check_wheels(args.python_wheels, approved, args.attestations_tool, args.offline_trust_root,

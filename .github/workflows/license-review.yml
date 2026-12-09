@@ -51,3 +51,15 @@ jobs:
 
       - name: Check the locked npm tree
         run: python3 scripts/check-dependency-artifacts.py --npm-root .
+
+      - name: Download exact locked CI wheels without installing them
+        run: |
+          for lock in ci/*.lock; do
+            name="$(basename "$lock" .lock)"
+            python3.12 -m pip --isolated download --index-url https://pypi.org/simple \
+              --only-binary=:all: --require-hashes --no-deps -r "$lock" \
+              --dest "$RUNNER_TEMP/ci-license-wheels/$name"
+          done
+
+      - name: Review licenses of the locked CI wheels
+        run: python3 scripts/check-dependency-artifacts.py --ci-wheel-root "$RUNNER_TEMP/ci-license-wheels"
