@@ -15,6 +15,7 @@ from zipfile import ZipFile
 from importlib import import_module
 
 deps = import_module("dependency-inventory")
+CI_LICENSE_APPROVALS = Path(".github/ci-wheel-license-approvals.json")
 
 LEGACY_LICENSES = {
     "Apache Software License": "Apache-2.0",
@@ -109,10 +110,11 @@ def verify_locked_wheels(directory, lock):
         version = metadata["Version"]
         if name in seen or name not in expected or expected[name][0] != version:
             raise ValueError(f"Unexpected or duplicate wheel {wheel.name}")
-        if hashlib.sha256(wheel.read_bytes()).hexdigest() not in expected[name][1]:
+        wheel_sha256 = hashlib.sha256(wheel.read_bytes()).hexdigest()
+        if wheel_sha256 not in expected[name][1]:
             raise ValueError(f"Wheel SHA-256 does not match the lock: {wheel.name}")
         seen.add(name)
-        yield wheel, name, version, metadata
+        yield wheel, name, version, metadata, wheel_sha256
     if expected.keys() != seen:
         raise ValueError(f"Missing PyPI wheels: {sorted(expected.keys() - seen)}")
 
@@ -134,7 +136,7 @@ def check_wheels(directory, policy, verifier, offline=False, inventory=False, ch
     seen = {}
     metadata_by_package = {}
     records = []
-    for wheel, name, version, metadata in verify_locked_wheels(directory, "requirements.lock"):
+    for wheel, name, version, metadata, _ in verify_locked_wheels(directory, "requirements.lock"):
         seen[name] = version
         metadata_by_package[name] = metadata
         if verifier:
@@ -152,22 +154,40 @@ def check_wheels(directory, policy, verifier, offline=False, inventory=False, ch
     return records
 
 
-def review_ci_wheel_licenses(directory, allowed):
+def review_ci_wheel_licenses(directory, allowed, approvals=None):
+    approvals = approvals or {}
+    if approvals:
+        release_packages = deps.python_pins("requirements.lock", require_hashes=True) | deps.python_pins("requirements.txt")
+        overlap = approvals.keys() & release_packages.keys()
+        if overlap:
+            raise ValueError(f"CI-only wheel approval requires separate release review for {sorted(overlap)}")
+
     locks = sorted(Path("ci").glob("*.lock"))
     if not locks:
         raise ValueError("No CI wheel locks found")
     total = 0
     review = 0
+    owner_approved = 0
     for lock in locks:
-        for _, name, version, metadata in verify_locked_wheels(directory / lock.stem, lock):
+        for wheel, name, version, metadata, wheel_sha256 in verify_locked_wheels(directory / lock.stem, lock):
             declared = wheel_license(metadata)
-            result = "matches allowlist" if declared in allowed else "requires license review"
+            if name in approvals:
+                approval = approvals[name]
+                if (version, wheel.name, wheel_sha256) != (approval["version"], approval["filename"], approval["sha256"]):
+                    raise ValueError(f"{lock.name}: {name}=={version} does not match the Owner-approved CI wheel. Review the new wheel before use.")
+                result = f"Owner-approved CI wheel as {approval['license']}"
+                owner_approved += 1
+            elif declared in allowed:
+                result = "matches allowlist"
+            else:
+                result = "requires license review"
+                review += 1
             # Fold legacy license text into a single log line.
             license_label = " ".join(str(declared or "undeclared").split())[:160]
             print(f"{lock.name}: {name}=={version}: {license_label} ({result})")
             total += 1
-            review += declared not in allowed
     print(f"CI wheel license inventory: {total} locked entries scanned, {review} require review.")
+    print(f"Owner-approved CI wheel entries: {owner_approved}.")
     return total, review
 
 
@@ -208,7 +228,7 @@ if __name__ == "__main__":
         parser.error("PyPI evidence requires --attestations-tool")
     approved = deps.read_json(deps.POLICY)
     if args.ci_wheel_root:
-        review_ci_wheel_licenses(args.ci_wheel_root, approved["allowed_licenses"])
+        review_ci_wheel_licenses(args.ci_wheel_root, approved["allowed_licenses"], deps.read_json(CI_LICENSE_APPROVALS))
         raise SystemExit(0)
     list(deps.inventory(approved))
     if args.python_wheels:

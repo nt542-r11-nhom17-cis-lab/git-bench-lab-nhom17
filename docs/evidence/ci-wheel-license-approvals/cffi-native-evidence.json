@@ -1,0 +1,489 @@
+{
+  "file": "_cffi_backend.cpython-312-x86_64-linux-gnu.so",
+  "wheel": "cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "elf_needed": [
+    "libpthread.so.0",
+    "libc.so.6",
+    "ld-linux-x86-64.so.2"
+  ],
+  "defined_libffi_symbol_examples": [
+    "ffi_type_sint8",
+    "ffi_type_complex_float",
+    "ffi_type_uint8",
+    "ffi_tramp_get_addr",
+    "ffi_tramp_free",
+    "ffi_closure_free",
+    "ffi_type_void",
+    "ffi_prep_closure",
+    "ffi_type_uint64",
+    "ffi_type_pointer",
+    "ffi_type_longdouble",
+    "ffi_type_uint32",
+    "ffi_type_complex_double",
+    "ffi_get_struct_offsets",
+    "ffi_type_sint64",
+    "ffi_type_sint32",
+    "ffi_prep_cif",
+    "ffi_prep_closure_loc",
+    "ffi_tramp_set_parms",
+    "ffi_type_uint16",
+    "ffi_type_float",
+    "ffi_tramp_arch",
+    "ffi_tramp_alloc",
+    "ffi_closure_alloc",
+    "ffi_type_complex_longdouble",
+    "ffi_tramp_is_supported",
+    "ffi_type_sint16",
+    "ffi_prep_cif_var",
+    "ffi_type_double",
+    "ffi_prep_go_closure"
+  ],
+  "upstream_source_at_cffi_v2_1_1": {
+    ".github/workflows/ci.yaml": {
+      "url": "https://github.com/python-cffi/cffi/blob/v2.1.1/.github/workflows/ci.yaml",
+      "blob": "78944d4f71fc10c237f7626826be889e1460b97b",
+      "lines": [
+        {
+          "number": 74,
+          "text": "# x86_64 manylinux"
+        },
+        {
+          "number": 75,
+          "text": "- { spec: cp310-manylinux_x86_64, arch: x86_64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 76,
+          "text": "- { spec: cp311-manylinux_x86_64, arch: x86_64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 77,
+          "text": "- { spec: cp312-manylinux_x86_64, arch: x86_64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 78,
+          "text": "- { spec: cp313-manylinux_x86_64, arch: x86_64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 79,
+          "text": "- { spec: cp314-manylinux_x86_64, arch: x86_64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 80,
+          "text": "- { spec: cp314t-manylinux_x86_64, arch: x86_64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 81,
+          "text": "- { spec: cp315-manylinux_x86_64, arch: x86_64 }"
+        },
+        {
+          "number": 82,
+          "text": "- { spec: cp315t-manylinux_x86_64, arch: x86_64 }"
+        },
+        {
+          "number": 94,
+          "text": "# i686 manylinux"
+        },
+        {
+          "number": 95,
+          "text": "- { spec: cp310-manylinux_i686, arch: i686, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 96,
+          "text": "- { spec: cp311-manylinux_i686, arch: i686, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 97,
+          "text": "- { spec: cp312-manylinux_i686, arch: i686, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 98,
+          "text": "- { spec: cp313-manylinux_i686, arch: i686 }"
+        },
+        {
+          "number": 106,
+          "text": "# aarch64 manylinux"
+        },
+        {
+          "number": 107,
+          "text": "- { spec: cp310-manylinux_aarch64, arch: aarch64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 108,
+          "text": "- { spec: cp311-manylinux_aarch64, arch: aarch64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 109,
+          "text": "- { spec: cp312-manylinux_aarch64, arch: aarch64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 110,
+          "text": "- { spec: cp313-manylinux_aarch64, arch: aarch64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 111,
+          "text": "- { spec: cp314-manylinux_aarch64, arch: aarch64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 112,
+          "text": "- { spec: cp314t-manylinux_aarch64, arch: aarch64, omit: ${{ env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 113,
+          "text": "- { spec: cp315-manylinux_aarch64, arch: aarch64 }"
+        },
+        {
+          "number": 114,
+          "text": "- { spec: cp315t-manylinux_aarch64, arch: aarch64 }"
+        },
+        {
+          "number": 126,
+          "text": "# ppc64le manylinux"
+        },
+        {
+          "number": 127,
+          "text": "- { spec: cp310-manylinux_ppc64le, arch: ppc64le, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }"
+        },
+        {
+          "number": 128,
+          "text": "- { spec: cp311-manylinux_ppc64le, arch: ppc64le, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 129,
+          "text": "- { spec: cp312-manylinux_ppc64le, arch: ppc64le, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 130,
+          "text": "- { spec: cp313-manylinux_ppc64le, arch: ppc64le, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 131,
+          "text": "- { spec: cp314-manylinux_ppc64le, arch: ppc64le, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 132,
+          "text": "- { spec: cp314t-manylinux_ppc64le, arch: ppc64le, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 133,
+          "text": "- { spec: cp315-manylinux_ppc64le, arch: ppc64le, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }"
+        },
+        {
+          "number": 134,
+          "text": "- { spec: cp315t-manylinux_ppc64le, arch: ppc64le, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }"
+        },
+        {
+          "number": 136,
+          "text": "# s390x manylinux"
+        },
+        {
+          "number": 137,
+          "text": "- { spec: cp310-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }"
+        },
+        {
+          "number": 138,
+          "text": "- { spec: cp311-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 139,
+          "text": "- { spec: cp312-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 140,
+          "text": "- { spec: cp313-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 141,
+          "text": "- { spec: cp314-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 142,
+          "text": "- { spec: cp314t-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }"
+        },
+        {
+          "number": 143,
+          "text": "- { spec: cp315-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }"
+        },
+        {
+          "number": 144,
+          "text": "- { spec: cp315t-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }"
+        },
+        {
+          "number": 167,
+          "text": "CFLAGS: -Dffi_call=cffistatic_ffi_call  # override name for ffi_call to break hard if we linked against someone else's libffi"
+        },
+        {
+          "number": 168,
+          "text": "CIBW_ARCHS_LINUX: all"
+        },
+        {
+          "number": 169,
+          "text": "CIBW_BUILD: ${{ matrix.spec }}"
+        },
+        {
+          "number": 170,
+          "text": "CIBW_ENABLE: cpython-prerelease"
+        },
+        {
+          "number": 171,
+          "text": "CIBW_BEFORE_BUILD: |"
+        },
+        {
+          "number": 173,
+          "text": "curl -L -O https://github.com/libffi/libffi/archive/v3.4.6.tar.gz && \\"
+        },
+        {
+          "number": 174,
+          "text": "tar zxf v3.4.6.tar.gz && cd libffi-3.4.6 && \\"
+        },
+        {
+          "number": 180,
+          "text": "rm -rf libffi-3.4.6"
+        },
+        {
+          "number": 181,
+          "text": "CIBW_ENVIRONMENT_PASS_LINUX: CFLAGS  # ensure that the build container can see our overridden build config"
+        },
+        {
+          "number": 182,
+          "text": "CIBW_MANYLINUX_X86_64_IMAGE: ${{ matrix.manylinux_img || 'manylinux2014' }}"
+        },
+        {
+          "number": 183,
+          "text": "CIBW_MANYLINUX_I686_IMAGE: ${{ matrix.manylinux_img || 'manylinux2014' }}"
+        },
+        {
+          "number": 184,
+          "text": "CIBW_MANYLINUX_AARCH64_IMAGE: ${{ matrix.manylinux_img || 'manylinux2014' }}"
+        },
+        {
+          "number": 185,
+          "text": "CIBW_MANYLINUX_PPC64LE_IMAGE: ${{ matrix.manylinux_img || 'manylinux2014' }}"
+        },
+        {
+          "number": 186,
+          "text": "CIBW_MANYLINUX_S390X_IMAGE: ${{ matrix.manylinux_img || 'manylinux2014' }}"
+        },
+        {
+          "number": 187,
+          "text": "CIBW_MUSLLINUX_X86_64_IMAGE: ${{ matrix.musllinux_img || 'musllinux_1_2' }}"
+        },
+        {
+          "number": 188,
+          "text": "CIBW_MUSLLINUX_I686_IMAGE: ${{ matrix.musllinux_img || 'musllinux_1_2' }}"
+        },
+        {
+          "number": 189,
+          "text": "CIBW_MUSLLINUX_AARCH64_IMAGE: ${{ matrix.musllinux_img || 'musllinux_1_2' }}"
+        },
+        {
+          "number": 190,
+          "text": "CIBW_TEST_REQUIRES: pytest setuptools meson-python ninja # 3.12+ no longer includes distutils, just always ensure setuptools is present"
+        },
+        {
+          "number": 191,
+          "text": "CIBW_TEST_COMMAND: PYTHONUNBUFFERED=1 python -m pytest ${{ matrix.test_args || '{project}' }}  # default to test all"
+        },
+        {
+          "number": 198,
+          "text": "python -m pip install --upgrade \"${{ matrix.cibw_version || 'cibuildwheel' }}\""
+        },
+        {
+          "number": 200,
+          "text": "# actually build libffi + wheel (using env tweaks above)"
+        },
+        {
+          "number": 201,
+          "text": "python -m cibuildwheel --output-dir dist ./cffi"
+        },
+        {
+          "number": 270,
+          "text": "python3 -m pip install --user --upgrade \"${{ matrix.cibw_version || 'cibuildwheel' }}\""
+        },
+        {
+          "number": 271,
+          "text": "brew uninstall -f --ignore-dependencies libffi 2>&1 || true"
+        },
+        {
+          "number": 276,
+          "text": "CIBW_BUILD: ${{ matrix.spec }}"
+        },
+        {
+          "number": 277,
+          "text": "CIBW_ENABLE: cpython-prerelease"
+        },
+        {
+          "number": 278,
+          "text": "CIBW_TEST_REQUIRES: pytest setuptools meson-python ninja"
+        },
+        {
+          "number": 279,
+          "text": "CIBW_TEST_COMMAND: pip install pip --upgrade; cd {project}; PYTHONUNBUFFERED=1 pytest"
+        },
+        {
+          "number": 289,
+          "text": "python3 -m cibuildwheel --output-dir dist cffi"
+        },
+        {
+          "number": 364,
+          "text": "CIBW_BUILD: ${{ matrix.spec }}"
+        },
+        {
+          "number": 365,
+          "text": "CIBW_ENABLE: cpython-prerelease"
+        },
+        {
+          "number": 366,
+          "text": "CIBW_TEST_REQUIRES: pytest setuptools meson-python ninja"
+        },
+        {
+          "number": 367,
+          "text": "CIBW_TEST_COMMAND: ${{ matrix.test_cmd || 'python -m pytest {package}/src/c' }}"
+        },
+        {
+          "number": 369,
+          "text": "# CIBW_TEST_COMMAND='python -m pytest {package}/src/c {package}/testing'"
+        },
+        {
+          "number": 378,
+          "text": "pip install \"${{ matrix.cibw_version || 'cibuildwheel' }}\""
+        },
+        {
+          "number": 379,
+          "text": "python -m cibuildwheel --output-dir dist cffi"
+        },
+        {
+          "number": 437,
+          "text": "python3 -m pip install --user --upgrade cibuildwheel>=3.1.0"
+        },
+        {
+          "number": 438,
+          "text": "brew uninstall -f --ignore-dependencies libffi 2>&1 || true"
+        },
+        {
+          "number": 440,
+          "text": "- name: download libffi for iOS"
+        },
+        {
+          "number": 442,
+          "text": "CFFI_IOS_LIBFFI_VERSION: '3.4.7-2'"
+        },
+        {
+          "number": 446,
+          "text": "# Download prebuilt libffi from beeware/cpython-apple-source-deps"
+        },
+        {
+          "number": 448,
+          "text": "version=\"${CFFI_IOS_LIBFFI_VERSION}\""
+        },
+        {
+          "number": 449,
+          "text": "url=\"https://github.com/beeware/cpython-apple-source-deps/releases/download/libFFI-${version}/libffi-${version}-${platform}.arm64.tar.gz\""
+        },
+        {
+          "number": 451,
+          "text": "echo \"Downloading libffi for iOS (${platform})...\""
+        }
+      ]
+    },
+    "setup.py": {
+      "url": "https://github.com/python-cffi/cffi/blob/v2.1.1/setup.py",
+      "blob": "50b487ea42720219ccbf4b8d3dec472efdb5cbaf",
+      "lines": [
+        {
+          "number": 13,
+          "text": "'/usr/include/libffi']    # may be changed by pkg-config"
+        },
+        {
+          "number": 14,
+          "text": "define_macros = [('FFI_BUILDING', '1')]   # for linking with libffi static library"
+        },
+        {
+          "number": 29,
+          "text": "p = subprocess.Popen([pkg_config, option, 'libffi'],"
+        },
+        {
+          "number": 115,
+          "text": "use_homebrew_for_libffi()"
+        },
+        {
+          "number": 123,
+          "text": "def use_homebrew_for_libffi():"
+        },
+        {
+          "number": 125,
+          "text": "# PKG_CONFIG_PATH = $(brew --prefix libffi)/lib/pkgconfig"
+        },
+        {
+          "number": 126,
+          "text": "with os.popen('brew --prefix libffi') as brew_prefix_cmd:"
+        },
+        {
+          "number": 134,
+          "text": "include_dirs.append(os.path.join(\"src/c/libffi_arm64/include\"))"
+        },
+        {
+          "number": 135,
+          "text": "library_dirs.append(os.path.join(\"src/c/libffi_arm64\"))"
+        },
+        {
+          "number": 137,
+          "text": "COMPILE_LIBFFI = 'src/c/libffi_x86_x64'    # from the CPython distribution"
+        },
+        {
+          "number": 138,
+          "text": "assert os.path.isdir(COMPILE_LIBFFI), \"directory not found!\""
+        },
+        {
+          "number": 139,
+          "text": "include_dirs[:] = [COMPILE_LIBFFI]"
+        },
+        {
+          "number": 141,
+          "text": "_filenames = [filename.lower() for filename in os.listdir(COMPILE_LIBFFI)]"
+        },
+        {
+          "number": 149,
+          "text": "extra_link_args.append(os.path.join(COMPILE_LIBFFI, 'win64.obj'))"
+        },
+        {
+          "number": 150,
+          "text": "sources.extend(os.path.join(COMPILE_LIBFFI, filename)"
+        },
+        {
+          "number": 158,
+          "text": "# priority is given to `pkg_config`, but always fall back on SDK's libffi."
+        }
+      ]
+    },
+    "setup_base.py": {
+      "url": "https://github.com/python-cffi/cffi/blob/v2.1.1/setup_base.py",
+      "blob": "4cf6ea5cde9bc499bec6d40ed414f0a2c8273a3c",
+      "lines": []
+    },
+    "src/c/libffi_x86_x64/LICENSE": {
+      "url": "https://github.com/python-cffi/cffi/blob/v2.1.1/src/c/libffi_x86_x64/LICENSE",
+      "blob": "f591795152d66fc43cad5e55b4adbf66c73b37a2",
+      "lines": [
+        {
+          "number": 1,
+          "text": "libffi - Copyright (c) 1996-2003  Red Hat, Inc."
+        },
+        {
+          "number": 7,
+          "text": "distribute, sublicense, and/or sell copies of the Software, and to"
+        }
+      ]
+    }
+  },
+  "libffi_upstream_license": {
+    "path": "LICENSE",
+    "project_spdx_from_github": "NOASSERTION",
+    "classification": "MIT-style permission and notice text",
+    "url": "https://github.com/libffi/libffi/blob/v3.4.6/LICENSE",
+    "sha256": "67894089811f93fca47a76f85e017da6f8582d4ba0905963c6e0f1ad6df7a195",
+    "notice_required_on_redistribution": "Retain the copyright and permission notice in copies or substantial portions."
+  },
+  "build_recipe_selected_libffi_version": "3.4.6",
+  "native_sha256": "9bc1d08072255a5ec2db10fc75df1dd9e73097a75cd9150cfe875ebd6712f17c",
+  "cffi_static_symbol_marker_present": true
+}

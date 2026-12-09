@@ -1,0 +1,26 @@
+# Quyết định giấy phép wheel cho CI
+
+Owner của lab đã duyệt ngày 2026-12-09 qua cuộc trao đổi bàn giao. Phê duyệt áp dụng cho từng wheel bên dưới trong CI của repo lab. Khi đổi phiên bản, tên wheel, SHA-256 hoặc đưa gói vào đầu ra phát hành, phải rà và ghi quyết định mới. Kiểm tra CI từ chối wheel khác với quyết định và yêu cầu rà riêng nếu tên gói đã duyệt cho CI xuất hiện trong manifest hoặc lock Python của ứng dụng.
+
+[Cấu hình kiểm tra CI](../.github/ci-wheel-license-approvals.json) · [Bản ghi bằng chứng](evidence/ci-wheel-license-approvals/approved-wheels.json)
+
+| Gói và phiên bản | Wheel và SHA-256 đã duyệt | Giấy phép được chấp thuận | Nghĩa vụ |
+| --- | --- | --- | --- |
+| boolean-py 5.0 | boolean_py-5.0-py3-none-any.whl <br> ef28a70bd43115208441b53a045d1549e2f0ec6e3d08a9d142cbc41c1938e8d9 | BSD-2-Clause. [Wheel](https://pypi.org/project/boolean-py/5.0/#files) | Nếu phân phối, giữ bản quyền, các điều kiện và tuyên bố miễn bảo đảm. Với bản nhị phân, chuyển tiếp các thông tin này trong tài liệu hoặc vật liệu phân phối. [Điều khoản](https://spdx.org/licenses/BSD-2-Clause.html) |
+| cffi 2.1.1 | cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl <br> c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf | MIT-0. [Wheel](https://pypi.org/project/cffi/2.1.1/#files) | Lưu giấy phép MIT-0 của CFFI. Với libffi liên kết tĩnh, giữ riêng thông báo bản quyền và cấp phép khi sao chép hoặc phân phối phần đáng kể của libffi. [Điều khoản](https://spdx.org/licenses/MIT-0.html) |
+| defusedxml 0.7.1 | defusedxml-0.7.1-py2.py3-none-any.whl <br> a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61 | PSF-2.0. [Wheel](https://pypi.org/project/defusedxml/0.7.1/#files) | Giữ thỏa thuận giấy phép và thông báo bản quyền PSF. Nếu phân phối bản phái sinh, kèm bản tóm tắt các thay đổi. [Điều khoản](https://spdx.org/licenses/PSF-2.0.html) |
+| dnspython 2.9.2 | dnspython-2.9.2-py3-none-any.whl <br> af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8 | ISC. [Wheel](https://pypi.org/project/dnspython/2.9.2/#files) | Giữ thông báo bản quyền và thông báo cấp phép trong mọi bản sao. [Điều khoản](https://spdx.org/licenses/ISC.html) |
+| email-validator 2.4.0 | email_validator-2.4.0-py3-none-any.whl <br> 4454e41c4e1c6b6caee34a1dc71d5e736791562be8fd179b02e298f796522684 | Unlicense. [Wheel](https://pypi.org/project/email-validator/2.4.0/#files) | Lưu tuyên bố Unlicense cùng bằng chứng wheel và chỉ dùng theo phạm vi CI đã duyệt. Rà lại trước mọi lần đưa gói vào đầu ra phát hành. [Điều khoản](https://spdx.org/licenses/Unlicense.html) |
+| packaging 26.4 | packaging-26.4-py3-none-any.whl <br> 81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 | Apache-2.0. [Wheel](https://pypi.org/project/packaging/26.4/#files) | Dùng Apache-2.0 cho wheel đã duyệt. Nếu phân phối, kèm LICENSE, giữ các thông báo áp dụng, ghi rõ tệp đã sửa và chuyển tiếp NOTICE nếu upstream có. [Điều khoản](https://www.apache.org/licenses/LICENSE-2.0) |
+| pygments 2.21.0 | pygments-2.21.0-py3-none-any.whl <br> 2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9 | BSD-2-Clause. [Wheel](https://pypi.org/project/pygments/2.21.0/#files) | Nếu phân phối, giữ bản quyền, các điều kiện và tuyên bố miễn bảo đảm. Với bản nhị phân, chuyển tiếp các thông tin này trong tài liệu hoặc vật liệu phân phối. [Điều khoản](https://spdx.org/licenses/BSD-2-Clause.html) |
+| typing-extensions 4.16.0 | typing_extensions-4.16.0-py3-none-any.whl <br> 481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 | PSF-2.0. [Wheel](https://pypi.org/project/typing-extensions/4.16.0/#files) | Giữ tệp LICENSE và thông báo PSF. Nếu phân phối bản phái sinh, kèm tóm tắt thay đổi. Giữ riêng điều khoản 0BSD theo phạm vi mã ví dụ trong tài liệu, như ghi trong LICENSE của wheel. [Điều khoản](https://spdx.org/licenses/PSF-2.0.html) |
+
+## Thành phần có điều khoản riêng
+
+- **cffi 2.1.1.** Wheel chứa extension ELF có ký hiệu cffistatic_ffi_call và các ký hiệu libffi được định nghĩa trong binary. Recipe của phiên bản này ghim libffi 3.4.6. Giấy phép dự án CFFI là MIT-0. Với libffi, giữ thông báo bản quyền và thông báo cấp phép riêng theo văn bản MIT-style của libffi 3.4.6. Các thư viện hệ điều hành liên kết động được ghi riêng. [Recipe build](https://github.com/python-cffi/cffi/blob/v2.1.1/.github/workflows/ci.yaml) · [LICENSE libffi](https://github.com/libffi/libffi/blob/v3.4.6/LICENSE) · [Bằng chứng ELF](evidence/ci-wheel-license-approvals/cffi-native-evidence.json)
+- **typing-extensions 4.16.0.** Hồ sơ giữ tệp LICENSE trong wheel và phân biệt PSF-2.0 cho code với điều khoản của ví dụ tài liệu Python. [Wheel](https://pypi.org/project/typing-extensions/4.16.0/#files)
+- **packaging 26.4.** Hồ sơ giữ SHA-256 của cả LICENSE.APACHE và LICENSE.BSD. Quyết định Owner ghi rõ nhánh Apache-2.0. [Wheel](https://pypi.org/project/packaging/26.4/#files)
+
+## Phạm vi quét bổ sung cho 1.5.6
+
+Job Trivy Security Scanner chụp cơ sở dpkg và các tệp copyright đã cài, rồi chạy phép quét license-only trên cây tạm. Job cũng quét các tệp LICENSE và NOTICE trong cây action đã tải xuống của chính job. Báo cáo lưu số gói được phát hiện, số gói có kết quả license và danh sách còn thiếu. Quét tệp notice hỗ trợ bằng chứng nhưng cần SBOM hoặc danh mục thành phần để kiểm đầy đủ package nằm trong bundle JavaScript.

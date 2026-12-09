@@ -32,9 +32,50 @@ outputs = import_module("verify-build-outputs")
 tracker = import_module("verify-pr-task")
 inventory = import_module("repository-inventory")
 crypto = import_module("artifact-crypto")
+ci_licenses = import_module("ci-license-evidence")
 SHA = "1" * 40
 CONFIGS = ["database_config.py", "package.json", "package-lock.json", "requirements.txt", "requirements.lock"]
 FIXTURE_INPUTS = [*CONFIGS, deploy.MANIFEST, str(deps.POLICY)]
+
+
+class CILicenseEvidenceTests(unittest.TestCase):
+    def test_scan_reports_detected_licenses_and_missing_coverage(self):
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            system = root / "system"
+            actions = root / "actions"
+            evidence = root / "evidence"
+            status = system / "var/lib/dpkg/status"
+            status.parent.mkdir(parents=True)
+            status.write_text("Package: bash\nStatus: install ok installed\n\n"
+                              "Package: git\nStatus: hold ok installed\n\n"
+                              "Package: removed\nStatus: deinstall ok config-files\n", encoding="utf-8")
+            (system / "etc").mkdir()
+            (system / "etc/os-release").write_text("ID=ubuntu\n", encoding="utf-8")
+            copyright_file = system / "usr/share/doc/bash/copyright"
+            copyright_file.parent.mkdir(parents=True)
+            copyright_file.write_text("GPL-3.0-or-later", encoding="utf-8")
+            (actions / "vendor").mkdir(parents=True)
+            (actions / "vendor/LICENSE").write_text("MIT", encoding="utf-8")
+
+            inputs = ci_licenses.stage_inputs(evidence, system, actions)
+            self.assertEqual(inputs["installed_package_names"], ["bash", "git"])
+            self.assertEqual(inputs["copyright_copied_for"], ["bash"])
+            self.assertEqual(inputs["action_notice_files"], ["vendor/LICENSE"])
+            ubuntu = {"Results": [{"Packages": [{"Name": "bash"}, {"Name": "git"}],
+                                   "Licenses": [{"PkgName": "bash", "Name": "GPL-3.0-or-later"}]}]}
+            (evidence / "ubuntu-licenses.json").write_text(json.dumps(ubuntu), encoding="utf-8")
+            action_scan = evidence / "action-notices.json"
+            action_scan.write_text('{"Results":[]}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "did not report"):
+                ci_licenses.collect_report(evidence)
+            notice = {"Results": [{"Licenses": [{"FilePath": "actions/vendor/LICENSE", "Name": "MIT"}]}]}
+            action_scan.write_text(json.dumps(notice), encoding="utf-8")
+            summary, licenses, notices = ci_licenses.collect_report(evidence)
+            self.assertEqual(summary["ubuntu_packages_without_license_findings"], ["git"])
+            self.assertEqual(summary["action_notice_files_without_findings"], [])
+            self.assertEqual(licenses, {"bash": {"GPL-3.0-or-later"}})
+            self.assertEqual(notices[0]["license"], "MIT")
 
 
 class BuildFixtures(unittest.TestCase):
@@ -159,6 +200,37 @@ class BuildFixtures(unittest.TestCase):
             archive.writestr("fixture.py", "# changed fixture")
         with chdir(self.root), self.assertRaisesRegex(ValueError, "SHA-256 does not match"):
             artifacts.review_ci_wheel_licenses(self.dist, ["MIT"])
+
+    def test_ci_license_approval_applies_only_to_the_exact_wheel(self):
+        lock = self.root / "ci" / "tool.lock"
+        lock.parent.mkdir()
+        wheel_dir = self.dist / "tool"
+        wheel_dir.mkdir()
+
+        def locked_wheel(version, extra=""):
+            wheel = wheel_dir / f"fixture-{version}-py3-none-any.whl"
+            with ZipFile(wheel, "w") as archive:
+                archive.writestr(f"fixture-{version}.dist-info/METADATA",
+                                 f"Name: fixture\nVersion: {version}\nLicense-Expression: MIT\n")
+                archive.writestr("fixture.py", extra)
+            digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+            lock.write_text(f"fixture=={version} --hash=sha256:{digest}\n", encoding="utf-8")
+            return wheel, digest
+
+        wheel, digest = locked_wheel("1.0")
+        approvals = {"fixture": {"version": "1.0", "filename": wheel.name, "sha256": digest, "license": "MIT"}}
+        with chdir(self.root), redirect_stdout(io.StringIO()):
+            self.assertEqual(artifacts.review_ci_wheel_licenses(self.dist, ["MIT"], approvals), (1, 0))
+            changed, _ = locked_wheel("1.0", "changed wheel")
+            with self.assertRaisesRegex(ValueError, "does not match the Owner-approved CI wheel"):
+                artifacts.review_ci_wheel_licenses(self.dist, ["MIT"], approvals)
+            changed.unlink()
+            locked_wheel("2.0")
+            with self.assertRaisesRegex(ValueError, "does not match the Owner-approved CI wheel"):
+                artifacts.review_ci_wheel_licenses(self.dist, ["MIT"], approvals)
+            (self.root / "requirements.txt").write_text("fixture==1.0\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "requires separate release review"):
+                artifacts.review_ci_wheel_licenses(self.dist, ["MIT"], approvals)
 
     def test_verifies_wheel_hash_even_when_metadata_matches(self):
         policy = {"python": {"fixture": {"version": "1.0"}}, "allowed_licenses": ["MIT"]}
