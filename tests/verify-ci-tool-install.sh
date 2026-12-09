@@ -57,14 +57,15 @@ mkdir -p "$temp/fixtures/bin" "$temp/fixtures/lib"
 cat > "$temp/fixtures/bin/python3.12" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
-test -d "$LD_LIBRARY_PATH"
+test -d "${LD_LIBRARY_PATH%%:*}"
 printf 'Python 3.12.16\n'
 SH
 chmod +x "$temp/fixtures/bin/python3.12"
 tar -czf "$CI_TEST_ARCHIVE" -C "$temp/fixtures" bin lib
 read -r digest _ < <(sha256sum "$CI_TEST_ARCHIVE")
 printf 'python\t3.12.16\thttps://github.com/ci-test/python/fixture.tgz\t%s\t0\tbin/python3.12\n' "$digest" >> "$temp/ci/tool-archives.tsv"
-export GITHUB_ENV="$temp/github-env"
+mkdir "$temp/existing-lib"
+export GITHUB_ENV="$temp/github-env" LD_LIBRARY_PATH="$temp/existing-lib"
 bash "$temp/scripts/install-ci-tool.sh" python
 test -x "$(cat "$GITHUB_PATH")/python3"
 grep -F 'CIS_PYTHON_EXECUTABLE=' "$GITHUB_ENV"

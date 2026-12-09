@@ -2,4 +2,4 @@
 grype	0.118.0	https://github.com/anchore/grype/releases/download/v0.118.0/grype_0.118.0_linux_amd64.tar.gz	1d444c5e7360471815f7158f71935fcecc68a3c417d85c7344f770854300bba2	0	grype
 node	24.22.3	https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz	4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb	1	bin/node
 python	3.12.16	https://github.com/actions/python-versions/releases/download/3.12.16-40260402378/python-3.12.16-linux-24.04-x64.tar.gz	dec61ed20cd3e71143f1642ef9966945dea8ae4f3e96b306205a710da4f2191a	0	bin/python3.12
-trivy	0.70.0	https://github.com/aquasecurity/trivy/releases/download/v0.70.0/trivy_0.70.0_Linux-64bit.tar.gz	8b4376d5d6befe5c24d503f10ff136d9e0c49f9127a4279fd110b727929a5aa9	0	trivy
+trivy	0.77.0	https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz	c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6	0	trivy
