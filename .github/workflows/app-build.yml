@@ -521,7 +521,6 @@ jobs:
       (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
     permissions:
       contents: read
-      actions: read
       id-token: write # Authenticate the job to the attestation service.
       attestations: write # Record the signatures of outputs retained by this CI run.
     name: Verify signatures on retained CI outputs
