@@ -39,11 +39,6 @@ def check_policy():
     for path in sources:
         workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
         for job_id, job in workflow["jobs"].items():
-            if job.get("uses") == "./.github/workflows/sign-ci-outputs.yml":
-                # The local callee is checked in the same revision and scanned below.
-                if not Path(".github/workflows/sign-ci-outputs.yml").is_file():
-                    raise ValueError("Missing CI artifact signing workflow")
-                continue
             steps = job.get("steps", [])
             first = steps[0] if steps else {}
             guard = first.get("uses", "")
@@ -64,8 +59,6 @@ def check_policy():
                 raise ValueError(f"{path}:{job_id}: expected a non-empty list of distinct HTTPS host:port entries")
             guarded_jobs += 1
         for ref in actions(workflow):
-            if ref == "./.github/workflows/sign-ci-outputs.yml":
-                continue
             if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref):
                 raise ValueError(f"{path}: unpinned GitHub Action {ref}")
             if not ref.startswith(("actions/", "github/")) and ref not in allowed:
