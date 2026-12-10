@@ -391,3 +391,16 @@ jobs:
             --arg sbom "$(sha256sum runner-sbom.spdx.json | cut -d' ' -f1)" \
             '.repository == $repo and .commit_sha == $sha and .run_id == $run and .artifact.sha256 == $message and .sbom.sha256 == $sbom' origin.json
           jq -e '(.spdxVersion | startswith("SPDX-")) and (.packages | length > 0)' runner-sbom.spdx.json
+
+  sign-retained-outputs:
+    needs: [generate-and-validate]
+    if: >-
+      !cancelled() && contains(needs.*.result, 'success') &&
+      (github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/sign-ci-outputs.yml

@@ -1,0 +1,10 @@
+{
+  "trivy": {
+    "manifest": "sha256:7d001d8d229983c12bd4e122039e70e41e8ba90ed602e657b07b319aacd5d42e",
+    "layer": "sha256:341fc2f408dbd8141d79c00ef3b56b9ec272f46ce139e2c1d8b282c749e77029"
+  },
+  "grype": {
+    "path": "vulnerability-db_v6.1.10_2026-12-09T00:21:03Z_1796797493.tar.zst",
+    "checksum": "sha256:121946c114908aa6ac94916f4d4e650947df92213bfd5e3bba74aac36f58c907"
+  }
+}

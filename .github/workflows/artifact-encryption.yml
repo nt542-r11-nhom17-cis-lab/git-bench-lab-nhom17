@@ -205,3 +205,16 @@ jobs:
           PRIVATE_KEY_PEM: ${{ secrets.ARTIFACT_DECRYPTION_PRIVATE_KEY_PEM }}
         run: |
           "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py decrypt --directory encrypted
+
+  sign-retained-outputs:
+    needs: [encryption-test, encrypt-artifact]
+    if: >-
+      !cancelled() && contains(needs.*.result, 'success') &&
+      (github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/sign-ci-outputs.yml

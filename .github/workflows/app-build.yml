@@ -512,3 +512,16 @@ jobs:
             gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false |
               jq -e '.draft == false and .published_at != null'
           fi
+
+  sign-retained-outputs:
+    needs: [compile-and-package, verify-reproducibility, attest, attest-work-proof, deploy-lab]
+    if: >-
+      !cancelled() && contains(needs.*.result, 'success') &&
+      (github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/sign-ci-outputs.yml

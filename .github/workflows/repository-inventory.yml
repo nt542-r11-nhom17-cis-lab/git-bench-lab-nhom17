@@ -66,3 +66,16 @@ jobs:
           path: repository-inventory.json
           retention-days: 30
           if-no-files-found: error
+
+  sign-retained-outputs:
+    needs: [inventory]
+    if: >-
+      !cancelled() && contains(needs.*.result, 'success') &&
+      (github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'))
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/sign-ci-outputs.yml
