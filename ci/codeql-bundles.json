@@ -1,0 +1,17 @@
+{
+  "cli": "2.27.6",
+  "languages": {
+    "actions": {
+      "sha256": "3cbe676d1ed731d0befbdc9fb6637c8957e8e3ac389adbc3d75a6cb9f2cc20cc",
+      "queries": "0.6.41"
+    },
+    "javascript": {
+      "sha256": "872a02eaa11b6ed6dac33796d1b964827d12ab93582db5479de579ea8f6a3539",
+      "queries": "2.5.2"
+    },
+    "python": {
+      "sha256": "1e7d6480d37634a2d3e205c59ae3ecf665e849ac1234f100f42376bc91b17d36",
+      "queries": "1.9.2"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+name: Verify pinned CodeQL bundles
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/pinned-codeql.yml
+      - ci/codeql-bundles.json
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pinned-codeql.yml
+      - ci/codeql-bundles.json
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  analyze:
+    name: Pinned CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript, python]
+    steps:
+      - name: Restrict outbound network
+        uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
+        with:
+          egress-policy: block
+          allowed-endpoints: github.com:443 release-assets.githubusercontent.com:443
+          disable-telemetry: true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify CLI and query pack before extracting the database
+        shell: bash
+        env:
+          LANG_ID: ${{ matrix.language }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/bundle.tar.zst"
+          lock=ci/codeql-bundles.json
+          version=$(jq -er .cli "$lock")
+          sha=$(jq -er --arg l "$LANG_ID" '.languages[$l].sha256' "$lock")
+          pack=$(jq -er --arg l "$LANG_ID" '.languages[$l].queries' "$lock")
+          curl -fsSL --retry 3 "https://github.com/github/codeql-action/releases/download/codeql-bundle-v$version/codeql-bundle-$LANG_ID-linux64.tar.zst" -o "$archive"
+          printf '%s  %s\n' "$sha" "$archive" | sha256sum --check --strict
+          tar --zstd -xf "$archive" -C "$RUNNER_TEMP"
+          cli="$RUNNER_TEMP/codeql/codeql"
+          "$cli" version --format=json | jq -e --arg v "$version" '.version == $v'
+          directory="$RUNNER_TEMP/codeql/qlpacks/codeql/$LANG_ID-queries/$pack"
+          test -f "$directory/qlpack.yml"
+          suite="$directory/codeql-suites/$LANG_ID-code-scanning.qls"
+          test -s "$suite"
+          "$cli" database create "$RUNNER_TEMP/db" --language="$LANG_ID" --source-root="$GITHUB_WORKSPACE"
+          "$cli" database analyze "$RUNNER_TEMP/db" "$suite" --format=sarifv2.1.0 --output="$RUNNER_TEMP/result.sarif" --threads=2
+          jq -e '.runs[0] | {tool:.tool.driver.name,version:.tool.driver.semanticVersion,results:(.results|length),rules:(.tool.driver.rules|length)} | select(.tool=="CodeQL" and .rules>0)' "$RUNNER_TEMP/result.sarif"
+          echo "Verified and executed $LANG_ID-queries $pack with CodeQL $version"
