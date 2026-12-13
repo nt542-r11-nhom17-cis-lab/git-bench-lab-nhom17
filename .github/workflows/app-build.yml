@@ -173,7 +173,7 @@ jobs:
       - name: Match the archive and SBOM with the pinned checkout before signing
         run: python3 scripts/verify-build-outputs.py dist --commit "$GITHUB_SHA"
       - name: Sign provenance for each output
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist/build.info
@@ -201,7 +201,7 @@ jobs:
           "$RUNNER_TEMP/cis-crypto/bin/python" scripts/artifact-crypto.py seal-files --directory delivery --files-from dist \
             --file build.info --file cis-lab.tar --file cis-lab.cdx.json
       - name: Attest encrypted release inputs
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             delivery/message.enc
@@ -251,7 +251,7 @@ jobs:
       - name: Build the three release-shaped outputs
         run: bash scripts/monitor-build.sh "$RUNNER_TEMP/resources.tsv" bash scripts/build-artifacts.sh dist
       - name: Sign output digests
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist/build.info
